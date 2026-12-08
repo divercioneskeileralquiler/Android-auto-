@@ -1,4 +1,4 @@
-name: Build Keiler Auto Music v3.0 APK
+name: Build Keiler Auto Music v4.0 Ultimate APK
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Generate Android Auto Project v3.0
+      - name: Generate Android Auto Project v4.0 Ultimate
         run: |
           mkdir -p app/src/main/java/com/keiler/autoplayer
           mkdir -p app/src/main/res/xml
@@ -80,8 +80,8 @@ jobs:
                   applicationId "com.keiler.autoplayer"
                   minSdk 24
                   targetSdk 34
-                  versionCode 4
-                  versionName "3.0-Auto-Pro"
+                  versionCode 5
+                  versionName "4.0-Auto-Ultimate"
                   multiDexEnabled true
               }
 
@@ -128,7 +128,7 @@ jobs:
           </resources>
           EOF
 
-          # Iconos vectoriales para Android Auto (App, Favorito, Shuffle)
+          # Iconos vectoriales para Android Auto
           cat << 'EOF' > app/src/main/res/drawable/ic_music_note.xml
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="24dp" android:height="24dp"
@@ -156,21 +156,48 @@ jobs:
           </vector>
           EOF
 
-          cat << 'EOF' > app/src/main/res/drawable/ic_shuffle_on.xml
+          cat << 'EOF' > app/src/main/res/drawable/ic_mode_genre.xml
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="24dp" android:height="24dp"
               android:viewportWidth="24" android:viewportHeight="24">
               <path android:fillColor="#00E5FF"
+                  android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,14.5c-2.49,0 -4.5,-2.01 -4.5,-4.5S9.51,7.5 12,7.5s4.5,2.01 4.5,4.5 -2.01,4.5 -4.5,4.5zm0,-5.5c-0.55,0 -1,0.45 -1,1s0.45,1 1,1 1,-0.45 1,-1 -0.45,-1 -1,-1z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_mode_mix.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFB300"
                   android:pathData="M10.59,9.17L5.41,4 4,5.41l5.17,5.17 1.42,-1.41zM14.5,4l2.04,2.04L4,18.59 5.41,20 17.96,7.46 20,9.5V4h-5.5zm0.33,9.41l-1.41,1.41 3.13,3.13L14.5,20H20v-5.5l-2.04,2.04 -3.13,-3.13z"/>
           </vector>
           EOF
 
-          cat << 'EOF' > app/src/main/res/drawable/ic_shuffle_off.xml
+          cat << 'EOF' > app/src/main/res/drawable/ic_block.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#EF4444"
+                  android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM4,12c0,-4.42 3.58,-8 8,-8 1.85,0 3.55,0.63 4.9,1.69L5.69,16.9C4.63,15.55 4,13.85 4,12zm8,8c-1.85,0 -3.55,-0.63 -4.9,-1.69L18.31,7.1C19.37,8.45 20,10.15 20,12c0,4.42 -3.58,8 -8,8z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_repeat_on.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#00E5FF"
+                  android:pathData="M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zm10,10H7v-3l-4,4 4,4v-3h12v-6h-2v4zm-4,-2V9h-1l-2,1v1h1.5v4H13z"/>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_repeat_off.xml
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="24dp" android:height="24dp"
               android:viewportWidth="24" android:viewportHeight="24">
               <path android:fillColor="#94A3B8"
-                  android:pathData="M10.59,9.17L5.41,4 4,5.41l5.17,5.17 1.42,-1.41zM14.5,4l2.04,2.04L4,18.59 5.41,20 17.96,7.46 20,9.5V4h-5.5zm0.33,9.41l-1.41,1.41 3.13,3.13L14.5,20H20v-5.5l-2.04,2.04 -3.13,-3.13z"/>
+                  android:pathData="M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zm10,10H7v-3l-4,4 4,4v-3h12v-6h-2v4z"/>
           </vector>
           EOF
 
@@ -316,7 +343,7 @@ jobs:
           }
           EOF
 
-          # YouTubeAudioHelper.java (Portadas HD en caché + Sugerencias + Búsqueda + Audio)
+          # YouTubeAudioHelper.java (Filtro de popularidad + Anti-Basura + Soporte Mix Largos + Portadas HD)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/YouTubeAudioHelper.java
           package com.keiler.autoplayer;
 
@@ -336,8 +363,11 @@ jobs:
           import java.io.InputStream;
           import java.net.URLEncoder;
           import java.nio.charset.StandardCharsets;
+          import java.util.ArrayList;
           import java.util.Collections;
+          import java.util.Comparator;
           import java.util.List;
+          import java.util.Locale;
           import java.util.regex.Matcher;
           import java.util.regex.Pattern;
           import okhttp3.MediaType;
@@ -348,7 +378,13 @@ jobs:
 
           public class YouTubeAudioHelper {
               private static boolean initialized = false;
-              private static final LruCache<String, Bitmap> artCache = new LruCache<>(25);
+              private static final LruCache<String, Bitmap> artCache = new LruCache<>(30);
+
+              private static final String[] JUNK_WORDS = {
+                  "karaoke", "cover", "reacción", "reaccion", "reaction", "tutorial",
+                  "1 hora", "2 horas", "enganchado", "megamix", "set dj", "dj set",
+                  "en vivo", "live session", "instrumental", "acustico casero", "parodia"
+              };
 
               public static synchronized void ensureInit() {
                   if (!initialized) {
@@ -395,6 +431,22 @@ jobs:
                   return null;
               }
 
+              public static boolean queryRequestsMix(String query) {
+                  if (query == null) return false;
+                  String q = query.toLowerCase(Locale.ROOT);
+                  return q.contains("mix") || q.contains("set") || q.contains("enganchado")
+                      || q.contains("dj") || q.contains("hora") || q.contains("megamix")
+                      || q.contains("nonstop") || q.contains("continuo");
+              }
+
+              private static boolean isJunkTitle(String title) {
+                  String t = title.toLowerCase(Locale.ROOT);
+                  for (String w : JUNK_WORDS) {
+                      if (t.contains(w)) return true;
+                  }
+                  return false;
+              }
+
               public static String getSuggestionsJson(String query) {
                   try {
                       if (query == null || query.trim().isEmpty()) return "[]";
@@ -427,8 +479,13 @@ jobs:
                   return "[]";
               }
 
-              public static String searchYouTubeJson(String query) {
+              // mode: "normal" (solo canciones conocidas <= 7.5 min), "longmix" (>= 12 min), "any" (búsqueda manual de mix)
+              public static String searchYouTubeJson(String query, String mode) {
                   if (query == null || query.trim().isEmpty()) return "[]";
+                  String effectiveMode = mode;
+                  if ("auto".equals(mode)) {
+                      effectiveMode = queryRequestsMix(query) ? "any" : "normal";
+                  }
 
                   try {
                       ensureInit();
@@ -439,22 +496,53 @@ jobs:
                       );
                       extractor.fetchPage();
                       List<InfoItem> items = extractor.getInitialPage().getItems();
-                      JSONArray arr = new JSONArray();
-                      int count = 0;
+                      List<StreamInfoItem> filtered = new ArrayList<>();
+
                       for (InfoItem item : items) {
-                          if (item instanceof StreamInfoItem) {
-                              StreamInfoItem s = (StreamInfoItem) item;
-                              if (s.getDuration() <= 0) continue;
-                              JSONObject o = new JSONObject();
-                              o.put("title", s.getName());
-                              o.put("artist", s.getUploaderName() != null ? s.getUploaderName() : "YouTube");
-                              o.put("url", s.getUrl());
-                              o.put("thumb", getThumbnailUrl(s.getUrl()));
-                              o.put("duration", s.getDuration());
-                              arr.put(o);
-                              count++;
-                              if (count >= 15) break;
+                          if (!(item instanceof StreamInfoItem)) continue;
+                          StreamInfoItem s = (StreamInfoItem) item;
+                          long dur = s.getDuration();
+                          if (dur <= 0) continue;
+
+                          if ("longmix".equals(effectiveMode)) {
+                              if (dur < 720) continue; // Mínimo 12 minutos para Mix Largos
+                          } else if ("normal".equals(effectiveMode)) {
+                              if (dur < 90 || dur > 460) continue; // Canciones de 1.5 a 7.5 min
+                              if (isJunkTitle(s.getName())) continue;
                           }
+                          filtered.add(s);
+                      }
+
+                      // Si el filtro fue muy estricto, aceptar los resultados base de NewPipe
+                      if (filtered.isEmpty()) {
+                          for (InfoItem item : items) {
+                              if (item instanceof StreamInfoItem) {
+                                  StreamInfoItem s = (StreamInfoItem) item;
+                                  if (s.getDuration() > 60) filtered.add(s);
+                              }
+                          }
+                      }
+
+                      // Ordenar por popularidad (viewCount descendente) para que salgan éxitos conocidos
+                      Collections.sort(filtered, new Comparator<StreamInfoItem>() {
+                          @Override
+                          public int compare(StreamInfoItem a, StreamInfoItem b) {
+                              return Long.compare(b.getViewCount(), a.getViewCount());
+                          }
+                      });
+
+                      JSONArray arr = new JSONArray();
+                      int limit = Math.min(filtered.size(), 18);
+                      for (int i = 0; i < limit; i++) {
+                          StreamInfoItem s = filtered.get(i);
+                          JSONObject o = new JSONObject();
+                          o.put("title", s.getName());
+                          o.put("artist", s.getUploaderName() != null ? s.getUploaderName() : "YouTube");
+                          o.put("url", s.getUrl());
+                          o.put("thumb", getThumbnailUrl(s.getUrl()));
+                          o.put("duration", s.getDuration());
+                          o.put("views", s.getViewCount());
+                          arr.put(o);
                       }
                       if (arr.length() > 0) return arr.toString();
                   } catch (Exception e) {
@@ -533,7 +621,8 @@ jobs:
                                       item.put("artist", artist);
                                       item.put("url", watchUrl);
                                       item.put("thumb", getThumbnailUrl(watchUrl));
-                                      item.put("duration", 180);
+                                      item.put("duration", 210);
+                                      item.put("views", 100000);
                                       out.put(item);
                                   }
                               }
@@ -562,7 +651,6 @@ jobs:
                       List<AudioStream> audioStreams = extractor.getAudioStreams();
                       if (audioStreams == null || audioStreams.isEmpty()) return null;
 
-                      // Priorizar M4A/MP4 estable (alrededor de 128kbps) para evitar cortes en LTE
                       AudioStream bestM4a = null;
                       AudioStream bestAny = null;
                       for (AudioStream as : audioStreams) {
@@ -587,7 +675,7 @@ jobs:
           }
           EOF
 
-          # TrackRepository.java (Lista YouTube + Favoritos + Recomendados + Shuffle + Local)
+          # TrackRepository.java (Listas + Favoritos + Recientes + Blacklist + Playlists + Memoria Mix Largos + EQ + Género)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/TrackRepository.java
           package com.keiler.autoplayer;
 
@@ -604,7 +692,10 @@ jobs:
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.util.ArrayList;
+          import java.util.HashSet;
           import java.util.List;
+          import java.util.Locale;
+          import java.util.Set;
 
           public class TrackRepository {
               public static class Track {
@@ -614,26 +705,66 @@ jobs:
                   public String sourceType;
                   public String url;
                   public String thumb;
+                  public String genre;
 
-                  public Track(String id, String title, String artist, String sourceType, String url, String thumb) {
+                  public Track(String id, String title, String artist, String sourceType, String url, String thumb, String genre) {
                       this.id = id;
                       this.title = title;
                       this.artist = artist;
                       this.sourceType = sourceType;
                       this.url = url;
                       this.thumb = (thumb != null && !thumb.isEmpty()) ? thumb : YouTubeAudioHelper.getThumbnailUrl(url);
+                      this.genre = (genre != null && !genre.isEmpty()) ? genre : detectGenre(title + " " + artist);
                   }
               }
 
-              private static final String PREFS = "keiler_auto_prefs_v3";
+              public static class CustomPlaylist {
+                  public String id;
+                  public String name;
+                  public List<Track> tracks;
+
+                  public CustomPlaylist(String id, String name, List<Track> tracks) {
+                      this.id = id;
+                      this.name = name;
+                      this.tracks = tracks;
+                  }
+              }
+
+              private static final String PREFS = "keiler_auto_prefs_v4";
               private static final String KEY_YT_JSON = "yt_tracks_json";
               private static final String KEY_FAV_JSON = "fav_tracks_json";
+              private static final String KEY_RECENT_JSON = "recent_tracks_json";
+              private static final String KEY_PLAYLISTS_JSON = "custom_playlists_json";
+              private static final String KEY_BLOCKED = "blocked_ids";
+              private static final String KEY_HISTORY_40 = "played_history_40";
               private static final String KEY_LOCAL_ENABLED = "local_music_enabled";
-              private static final String KEY_SHUFFLE = "shuffle_enabled";
+              private static final String KEY_AUTO_MODE = "auto_mode"; // "same" o "salteado"
+              private static final String KEY_REPEAT_ONE = "repeat_one";
+              private static final String KEY_EQ_PRESET = "eq_preset"; // "auto", "bass", "fiesta", "voz"
               private static final String KEY_LAST_TASTE = "last_taste_query";
+              private static final String KEY_LAST_GENRE = "last_genre";
 
-              // Cache temporal de resultados de búsqueda/recomendados para reproducir directo en Android Auto
               private static final List<Track> dynamicCache = new ArrayList<>();
+
+              public static String detectGenre(String text) {
+                  if (text == null) return "pop";
+                  String s = text.toLowerCase(Locale.ROOT);
+                  if (s.contains("bachata") || s.contains("romeo") || s.contains("aventura") || s.contains("prince royce") || s.contains("anthony santos") || s.contains("zacarias") || s.contains("hector acosta") || s.contains("frank reyes")) return "bachata";
+                  if (s.contains("merengue") || s.contains("eddy herrera") || s.contains("sergio vargas") || s.contains("wilfrido") || s.contains("ramon orlando") || s.contains("ramón orlando") || s.contains("juan luis guerra") || s.contains("elvis crespo") || s.contains("olga tañon") || s.contains("hermanos rosario") || s.contains("miriam cruz")) return "merengue";
+                  if (s.contains("salsa") || s.contains("marc anthony") || s.contains("gilberto santa rosa") || s.contains("victor manuelle") || s.contains("ruben blades") || s.contains("rubén blades") || s.contains("hector lavoe") || s.contains("willie colon") || s.contains("grupo niche") || s.contains("jerry rivera") || s.contains("eddie santiago") || s.contains("frankie ruiz")) return "salsa";
+                  if (s.contains("tipico") || s.contains("típico") || s.contains("samy y sandra") || s.contains("ulpiano") || s.contains("nenito") || s.contains("alfredo escudero") || s.contains("alejandro torres") || s.contains("jonathan chavez") || s.contains("osvaldo ayala")) return "tipico";
+                  if (s.contains("reggaeton") || s.contains("reggaetón") || s.contains("plena") || s.contains("bad bunny") || s.contains("karol g") || s.contains("feid") || s.contains("daddy yankee") || s.contains("sech") || s.contains("boza") || s.contains("rauw") || s.contains("ozuna") || s.contains("j balvin") || s.contains("myke towers")) return "reggaeton";
+                  return "pop";
+              }
+
+              public static String getQueryForGenre(String genre) {
+                  if ("bachata".equals(genre)) return "exitos bachata clasica y nueva oficial";
+                  if ("merengue".equals(genre)) return "exitos merengue clasico bailable oficial";
+                  if ("salsa".equals(genre)) return "exitos salsa clasica y romantica oficial";
+                  if ("tipico".equals(genre)) return "exitos musica tipica panameña oficial";
+                  if ("reggaeton".equals(genre)) return "exitos reggaeton y plena mas sonados oficial";
+                  return "pop latino exitos comerciales oficial";
+              }
 
               public static void addToDynamicCache(List<Track> tracks) {
                   synchronized (dynamicCache) {
@@ -644,49 +775,134 @@ jobs:
                           }
                           if (!exists) dynamicCache.add(t);
                       }
-                      while (dynamicCache.size() > 80) dynamicCache.remove(0);
+                      while (dynamicCache.size() > 120) dynamicCache.remove(0);
                   }
               }
 
               public static boolean isLocalMusicEnabled(Context ctx) {
                   return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LOCAL_ENABLED, false);
               }
-
               public static void setLocalMusicEnabled(Context ctx, boolean enabled) {
                   ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOCAL_ENABLED, enabled).apply();
               }
 
-              public static boolean isShuffleEnabled(Context ctx) {
-                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHUFFLE, false);
+              public static String getAutoMode(Context ctx) {
+                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_AUTO_MODE, "same");
+              }
+              public static void setAutoMode(Context ctx, String mode) {
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_AUTO_MODE, mode).apply();
               }
 
-              public static void setShuffleEnabled(Context ctx, boolean enabled) {
-                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHUFFLE, enabled).apply();
+              public static boolean isRepeatOne(Context ctx) {
+                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_REPEAT_ONE, false);
+              }
+              public static void setRepeatOne(Context ctx, boolean repeat) {
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_REPEAT_ONE, repeat).apply();
+              }
+
+              public static String getEqPreset(Context ctx) {
+                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_EQ_PRESET, "auto");
+              }
+              public static void setEqPreset(Context ctx, String preset) {
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_EQ_PRESET, preset).apply();
+              }
+
+              // Memoria de posición exacta para Mix Largos (>10 min)
+              public static void saveLongMixPosition(Context ctx, String trackId, int posMs) {
+                  if (trackId == null || trackId.isEmpty()) return;
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("pos_" + trackId, posMs).apply();
+              }
+              public static int getLongMixPosition(Context ctx, String trackId) {
+                  if (trackId == null || trackId.isEmpty()) return 0;
+                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("pos_" + trackId, 0);
+              }
+
+              // Lista negra permanente (No me gusta)
+              public static Set<String> getBlockedIds(Context ctx) {
+                  Set<String> stored = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY_BLOCKED, new HashSet<>());
+                  return new HashSet<>(stored);
+              }
+              public static void blockTrack(Context ctx, Track t) {
+                  if (t == null) return;
+                  Set<String> set = getBlockedIds(ctx);
+                  set.add(t.id);
+                  String vid = YouTubeAudioHelper.extractVideoId(t.url);
+                  if (!vid.isEmpty()) set.add(vid);
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_BLOCKED, set).apply();
+              }
+              public static boolean isBlocked(Context ctx, Track t) {
+                  if (t == null) return false;
+                  Set<String> set = getBlockedIds(ctx);
+                  String vid = YouTubeAudioHelper.extractVideoId(t.url);
+                  return set.contains(t.id) || (!vid.isEmpty() && set.contains(vid));
+              }
+
+              // Memoria Anti-Repetición (últimas 40 canciones)
+              public static List<String> getPlayedHistory40(Context ctx) {
+                  List<String> list = new ArrayList<>();
+                  try {
+                      JSONArray arr = new JSONArray(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_HISTORY_40, "[]"));
+                      for (int i = 0; i < arr.length(); i++) list.add(arr.getString(i));
+                  } catch (Exception ignored) {}
+                  return list;
+              }
+              public static void recordPlayedHistory(Context ctx, Track t) {
+                  if (t == null) return;
+                  String key = YouTubeAudioHelper.extractVideoId(t.url);
+                  if (key.isEmpty()) key = t.id;
+                  List<String> list = getPlayedHistory40(ctx);
+                  list.remove(key);
+                  list.add(0, key);
+                  while (list.size() > 40) list.remove(list.size() - 1);
+                  JSONArray arr = new JSONArray();
+                  for (String s : list) arr.put(s);
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_HISTORY_40, arr.toString()).apply();
+
+                  // También guardar en Escuchado Recientemente (últimas 25)
+                  List<Track> recents = getRecentTracks(ctx);
+                  for (int i = 0; i < recents.size(); i++) {
+                      if (recents.get(i).id.equals(t.id)) { recents.remove(i); break; }
+                  }
+                  recents.add(0, t);
+                  while (recents.size() > 25) recents.remove(recents.size() - 1);
+                  saveTrackList(ctx, KEY_RECENT_JSON, recents);
+              }
+              public static boolean wasRecentlyPlayed(Context ctx, Track t) {
+                  String key = YouTubeAudioHelper.extractVideoId(t.url);
+                  if (key.isEmpty()) key = t.id;
+                  return getPlayedHistory40(ctx).contains(key);
               }
 
               public static String getLastTasteQuery(Context ctx) {
                   return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                      .getString(KEY_LAST_TASTE, "mix merengue salsa tipico panama");
+                      .getString(KEY_LAST_TASTE, "exitos latinos mas escuchados oficial");
               }
-
+              public static String getLastGenre(Context ctx) {
+                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST_GENRE, "merengue");
+              }
               public static void updateTasteFromTrack(Context ctx, Track t) {
                   if (t == null || "local".equals(t.sourceType)) return;
+                  String g = detectGenre(t.title + " " + t.artist);
                   String base = (t.artist != null && !t.artist.equalsIgnoreCase("YouTube") && t.artist.length() > 2)
-                      ? t.artist + " mix exitos"
-                      : t.title + " mix";
-                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LAST_TASTE, base).apply();
+                      ? t.artist + " exitos oficiales"
+                      : getQueryForGenre(g);
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                      .putString(KEY_LAST_TASTE, base)
+                      .putString(KEY_LAST_GENRE, g)
+                      .apply();
               }
 
               public static List<Track> getSavedYouTubeTracks(Context ctx) {
                   return parseTrackList(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_YT_JSON, "[]"), "youtube");
               }
-
               public static void saveYouTubeTracksJson(Context ctx, String json) {
                   ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_YT_JSON, json).apply();
               }
-
               public static List<Track> getFavorites(Context ctx) {
                   return parseTrackList(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_FAV_JSON, "[]"), "youtube");
+              }
+              public static List<Track> getRecentTracks(Context ctx) {
+                  return parseTrackList(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_RECENT_JSON, "[]"), "youtube");
               }
 
               public static boolean isFavorite(Context ctx, String trackId) {
@@ -695,7 +911,6 @@ jobs:
                   }
                   return false;
               }
-
               public static boolean toggleFavorite(Context ctx, Track track) {
                   if (track == null) return false;
                   List<Track> favs = getFavorites(ctx);
@@ -707,11 +922,30 @@ jobs:
                           break;
                       }
                   }
-                  if (!removed) {
-                      favs.add(0, track);
-                  }
+                  if (!removed) favs.add(0, track);
                   saveTrackList(ctx, KEY_FAV_JSON, favs);
                   return !removed;
+              }
+
+              // Playlists personalizadas
+              public static List<CustomPlaylist> getCustomPlaylists(Context ctx) {
+                  List<CustomPlaylist> out = new ArrayList<>();
+                  try {
+                      String raw = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PLAYLISTS_JSON, "[]");
+                      JSONArray arr = new JSONArray(raw);
+                      for (int i = 0; i < arr.length(); i++) {
+                          JSONObject o = arr.getJSONObject(i);
+                          List<Track> ts = parseTrackList(o.optJSONArray("tracks") != null ? o.optJSONArray("tracks").toString() : "[]", "youtube");
+                          out.add(new CustomPlaylist(o.optString("id"), o.optString("name"), ts));
+                      }
+                  } catch (Exception e) { e.printStackTrace(); }
+                  return out;
+              }
+              public static String getCustomPlaylistsRawJson(Context ctx) {
+                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PLAYLISTS_JSON, "[]");
+              }
+              public static void saveCustomPlaylistsRawJson(Context ctx, String json) {
+                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_PLAYLISTS_JSON, json).apply();
               }
 
               private static List<Track> parseTrackList(String raw, String defaultType) {
@@ -726,12 +960,11 @@ jobs:
                               o.optString("artist", "YouTube"),
                               o.optString("sourceType", defaultType),
                               o.optString("url", ""),
-                              o.optString("thumb", "")
+                              o.optString("thumb", ""),
+                              o.optString("genre", "")
                           ));
                       }
-                  } catch (Exception e) {
-                      e.printStackTrace();
-                  }
+                  } catch (Exception e) { e.printStackTrace(); }
                   return list;
               }
 
@@ -746,12 +979,11 @@ jobs:
                           o.put("sourceType", t.sourceType);
                           o.put("url", t.url);
                           o.put("thumb", t.thumb);
+                          o.put("genre", t.genre);
                           arr.put(o);
                       }
                       ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key, arr.toString()).apply();
-                  } catch (Exception e) {
-                      e.printStackTrace();
-                  }
+                  } catch (Exception e) { e.printStackTrace(); }
               }
 
               public static List<Track> getDeviceLocalTracks(Context ctx) {
@@ -784,19 +1016,16 @@ jobs:
                           int idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
                           int titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
                           int artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
-
                           while (cursor.moveToNext()) {
                               long mediaId = cursor.getLong(idCol);
                               String title = cursor.getString(titleCol);
                               String artist = cursor.getString(artistCol);
                               if (artist == null || "<unknown>".equalsIgnoreCase(artist)) artist = "Música Local";
                               Uri contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaId);
-                              locals.add(new Track("loc_" + mediaId, title, artist, "local", contentUri.toString(), ""));
+                              locals.add(new Track("loc_" + mediaId, title, artist, "local", contentUri.toString(), "", "local"));
                           }
                       }
-                  } catch (Exception e) {
-                      e.printStackTrace();
-                  }
+                  } catch (Exception e) { e.printStackTrace(); }
                   return locals;
               }
 
@@ -804,6 +1033,10 @@ jobs:
                   List<Track> combined = new ArrayList<>();
                   addUnique(combined, getSavedYouTubeTracks(ctx));
                   addUnique(combined, getFavorites(ctx));
+                  addUnique(combined, getRecentTracks(ctx));
+                  for (CustomPlaylist pl : getCustomPlaylists(ctx)) {
+                      addUnique(combined, pl.tracks);
+                  }
                   synchronized (dynamicCache) {
                       addUnique(combined, dynamicCache);
                   }
@@ -825,7 +1058,7 @@ jobs:
           }
           EOF
 
-          # KeilerMusicService.java (Portadas + Búsqueda Android Auto + Favoritos + Shuffle + Anti-Silencio + Cola)
+          # KeilerMusicService.java (3 Tabs Android Auto + Mix InDrive + Continuidad Género/Salteado + Precarga + Fade + EQ + Mix Largo Resume)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/KeilerMusicService.java
           package com.keiler.autoplayer;
 
@@ -838,6 +1071,8 @@ jobs:
           import android.media.AudioFocusRequest;
           import android.media.AudioManager;
           import android.media.MediaPlayer;
+          import android.media.audiofx.BassBoost;
+          import android.media.audiofx.Equalizer;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -858,6 +1093,7 @@ jobs:
           import org.json.JSONObject;
           import java.util.ArrayList;
           import java.util.List;
+          import java.util.Locale;
           import java.util.Random;
           import java.util.concurrent.ExecutorService;
           import java.util.concurrent.Executors;
@@ -865,21 +1101,51 @@ jobs:
           public class KeilerMusicService extends MediaBrowserServiceCompat {
 
               private static final String ROOT_ID = "keiler_root";
-              private static final String FOLDER_YT = "folder_youtube";
-              private static final String FOLDER_FAV = "folder_favorites";
-              private static final String FOLDER_REC = "folder_recommended";
-              private static final String FOLDER_LOCAL = "folder_local";
-              private static final String ACTION_TOGGLE_FAV = "com.keiler.ACTION_TOGGLE_FAV";
-              private static final String ACTION_TOGGLE_SHUFFLE = "com.keiler.ACTION_TOGGLE_SHUFFLE";
-              private static final String CHANNEL_ID = "keiler_auto_pro_channel";
+              private static final String TAB_HOME = "tab_home";
+              private static final String TAB_GENRES = "tab_genres";
+              private static final String TAB_LIBRARY = "tab_library";
+
+              private static final String F_INDRIVE = "f_indrive";
+              private static final String F_NEW = "f_new";
+              private static final String F_REC = "f_rec";
+              private static final String F_LONGMIX = "f_longmix";
+
+              private static final String G_BACHATA = "g_bachata";
+              private static final String G_MERENGUE = "g_merengue";
+              private static final String G_SALSA = "g_salsa";
+              private static final String G_TIPICO = "g_tipico";
+              private static final String G_REGGAETON = "g_reggaeton";
+              private static final String G_POP = "g_pop";
+
+              private static final String L_FAV = "l_fav";
+              private static final String L_SAVED = "l_saved";
+              private static final String L_RECENT = "l_recent";
+              private static final String L_LOCAL = "l_local";
+
+              private static final String ACTION_TOGGLE_FAV = "com.keiler.ACTION_FAV";
+              private static final String ACTION_TOGGLE_MODE = "com.keiler.ACTION_MODE";
+              private static final String ACTION_BLOCK = "com.keiler.ACTION_BLOCK";
+              private static final String ACTION_REPEAT = "com.keiler.ACTION_REPEAT";
+              private static final String CHANNEL_ID = "keiler_auto_v4_channel";
+
+              private static final String[] SALTEADO_ROTATION = {"merengue", "bachata", "salsa", "reggaeton", "tipico", "pop"};
+              private static final String[] INDRIVE_QUERIES = {
+                  "exitos pop latino suave y comercial oficial",
+                  "salsa romantica exitos conocidos oficial",
+                  "bachata romantica suave exitos oficial",
+                  "baladas modernas en español exitos oficial"
+              };
+
               private static KeilerMusicService instance;
 
               private MediaSessionCompat mediaSession;
               private MediaPlayer mediaPlayer;
+              private Equalizer equalizer;
+              private BassBoost bassBoost;
               private AudioManager audioManager;
               private AudioFocusRequest focusRequest;
               private final ExecutorService executor = Executors.newCachedThreadPool();
-              private final Handler watchdogHandler = new Handler(Looper.getMainLooper());
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private final Random random = new Random();
 
               private List<TrackRepository.Track> activeQueue = new ArrayList<>();
@@ -889,10 +1155,15 @@ jobs:
               private Bitmap currentArt = null;
               private int lastWatchdogPos = -1;
               private int stallCount = 0;
+              private int salteadoStep = 0;
 
-              public static KeilerMusicService getInstance() {
-                  return instance;
-              }
+              // Precarga inteligente
+              private String preloadedTrackId = "";
+              private String preloadedAudioUrl = "";
+              private long preloadedTimeMs = 0;
+              private boolean isPreloading = false;
+
+              public static KeilerMusicService getInstance() { return instance; }
 
               private final AudioManager.OnAudioFocusChangeListener focusListener = focusChange -> {
                   if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
@@ -905,16 +1176,29 @@ jobs:
                   }
               };
 
-              // Vigilante anti-silencio: detecta congelamientos en LTE y reconecta automáticamente
-              private final Runnable stallWatchdog = new Runnable() {
+              // Vigilante anti-silencio + Memoria de Mix Largo + Precarga 20s antes del final
+              private final Runnable watchdog = new Runnable() {
                   @Override
                   public void run() {
-                      if (isPlaying && mediaPlayer != null) {
+                      if (isPlaying && mediaPlayer != null && currentTrack != null) {
                           try {
                               int pos = mediaPlayer.getCurrentPosition();
+                              int dur = mediaPlayer.getDuration();
+
+                              // Guardar minuto exacto si es Mix Largo (>10 min)
+                              if (dur > 600000 && pos > 5000) {
+                                  TrackRepository.saveLongMixPosition(KeilerMusicService.this, currentTrack.id, pos);
+                              }
+
+                              // Precarga 22s antes de terminar
+                              if (dur > 30000 && (dur - pos) <= 22000 && (dur - pos) > 3000) {
+                                  preloadNextTrackIfReady();
+                              }
+
+                              // Detección de congelamiento en LTE
                               if (pos == lastWatchdogPos && pos >= 0) {
                                   stallCount++;
-                                  if (stallCount >= 4 && currentTrack != null) {
+                                  if (stallCount >= 4) {
                                       stallCount = 0;
                                       startTrackAsync(currentTrack);
                                   }
@@ -925,7 +1209,7 @@ jobs:
                               }
                           } catch (Exception ignored) {}
                       }
-                      watchdogHandler.postDelayed(this, 3000);
+                      mainHandler.postDelayed(this, 3000);
                   }
               };
 
@@ -936,7 +1220,7 @@ jobs:
                   audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                   createNotificationChannel();
 
-                  mediaSession = new MediaSessionCompat(this, "KeilerAutoProSession");
+                  mediaSession = new MediaSessionCompat(this, "KeilerAutoUltimateSession");
                   mediaSession.setFlags(
                       MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS |
                       MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS |
@@ -944,22 +1228,11 @@ jobs:
                   );
 
                   mediaSession.setCallback(new MediaSessionCompat.Callback() {
-                      @Override
-                      public void onPlay() { resumeOrPlayCurrent(); }
-
-                      @Override
-                      public void onPause() { pausePlayback(); }
-
-                      @Override
-                      public void onSkipToNext() { playNext(); }
-
-                      @Override
-                      public void onSkipToPrevious() { playPrevious(); }
-
-                      @Override
-                      public void onPlayFromMediaId(String mediaId, Bundle extras) {
-                          playTrackById(mediaId);
-                      }
+                      @Override public void onPlay() { resumeOrPlayCurrent(); }
+                      @Override public void onPause() { pausePlayback(); }
+                      @Override public void onSkipToNext() { playNext(); }
+                      @Override public void onSkipToPrevious() { playPrevious(); }
+                      @Override public void onPlayFromMediaId(String mediaId, Bundle extras) { playTrackById(mediaId); }
 
                       @Override
                       public void onSkipToQueueItem(long id) {
@@ -971,20 +1244,7 @@ jobs:
 
                       @Override
                       public void onPlayFromSearch(String query, Bundle extras) {
-                          if (query == null || query.trim().isEmpty()) {
-                              resumeOrPlayCurrent();
-                              return;
-                          }
-                          executor.execute(() -> {
-                              List<TrackRepository.Track> found = searchTracksList(query);
-                              if (!found.isEmpty()) {
-                                  TrackRepository.addToDynamicCache(found);
-                                  activeQueue = new ArrayList<>(found);
-                                  currentIndex = 0;
-                                  publishQueueToAuto();
-                                  startTrackAsync(found.get(0));
-                              }
-                          });
+                          handleVoiceSearch(query);
                       }
 
                       @Override
@@ -992,12 +1252,17 @@ jobs:
                           if (ACTION_TOGGLE_FAV.equals(action) && currentTrack != null) {
                               TrackRepository.toggleFavorite(KeilerMusicService.this, currentTrack);
                               notifyCatalogChanged();
-                              updatePlaybackState(isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
-                          } else if (ACTION_TOGGLE_SHUFFLE.equals(action)) {
-                              boolean nextState = !TrackRepository.isShuffleEnabled(KeilerMusicService.this);
-                              TrackRepository.setShuffleEnabled(KeilerMusicService.this, nextState);
-                              updatePlaybackState(isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
+                          } else if (ACTION_TOGGLE_MODE.equals(action)) {
+                              String cur = TrackRepository.getAutoMode(KeilerMusicService.this);
+                              TrackRepository.setAutoMode(KeilerMusicService.this, "same".equals(cur) ? "salteado" : "same");
+                          } else if (ACTION_BLOCK.equals(action) && currentTrack != null) {
+                              TrackRepository.blockTrack(KeilerMusicService.this, currentTrack);
+                              playNext();
+                              return;
+                          } else if (ACTION_REPEAT.equals(action)) {
+                              TrackRepository.setRepeatOne(KeilerMusicService.this, !TrackRepository.isRepeatOne(KeilerMusicService.this));
                           }
+                          updatePlaybackState(isPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED);
                       }
 
                       @Override
@@ -1008,17 +1273,45 @@ jobs:
                   });
 
                   setSessionToken(mediaSession.getSessionToken());
-                  activeQueue = TrackRepository.getAllActiveTracks(this);
+                  activeQueue = TrackRepository.getSavedYouTubeTracks(this);
                   publishQueueToAuto();
                   updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
-                  watchdogHandler.postDelayed(stallWatchdog, 3000);
+                  mainHandler.postDelayed(watchdog, 3000);
+              }
+
+              private void handleVoiceSearch(String query) {
+                  if (query == null || query.trim().isEmpty()) {
+                      resumeOrPlayCurrent();
+                      return;
+                  }
+                  String q = query.toLowerCase(Locale.ROOT).trim();
+                  executor.execute(() -> {
+                      List<TrackRepository.Track> found;
+                      if (q.contains("indrive") || q.contains("in drive")) {
+                          found = buildInDriveMix();
+                      } else if (q.contains("favorit")) {
+                          found = TrackRepository.getFavorites(this);
+                      } else if (q.contains("mix largo") || q.contains("mixes largos")) {
+                          found = searchFilteredList("mix dj bailable latino 1 hora", "longmix", false);
+                      } else if (q.contains("nuevo") || q.contains("top")) {
+                          found = searchFilteredList("musica latina mas escuchada nueva exitos oficial", "normal", false);
+                      } else {
+                          found = searchFilteredList(query, "auto", false);
+                      }
+                      if (!found.isEmpty()) {
+                          TrackRepository.addToDynamicCache(found);
+                          activeQueue = new ArrayList<>(found);
+                          currentIndex = 0;
+                          publishQueueToAuto();
+                          startTrackAsync(found.get(0));
+                      }
+                  });
               }
 
               @Nullable
               @Override
               public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid, @Nullable Bundle rootHints) {
                   Bundle extras = new Bundle();
-                  // Habilita el botón de Búsqueda directa en la pantalla de Android Auto
                   extras.putBoolean("android.media.browse.SEARCH_SUPPORTED", true);
                   extras.putBoolean("android.media.browse.CONTENT_STYLE_SUPPORTED", true);
                   extras.putInt("android.media.browse.CONTENT_STYLE_BROWSABLE_HINT", 1);
@@ -1026,16 +1319,15 @@ jobs:
                   return new BrowserRoot(ROOT_ID, extras);
               }
 
-              // Búsqueda directa desde la pantalla de Android Auto con lista de resultados
               @Override
               public void onSearch(@NonNull String query, Bundle extras, @NonNull Result<List<MediaBrowserCompat.MediaItem>> result) {
                   result.detach();
                   executor.execute(() -> {
-                      List<TrackRepository.Track> found = searchTracksList(query);
+                      List<TrackRepository.Track> found = searchFilteredList(query, "auto", false);
                       TrackRepository.addToDynamicCache(found);
                       List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
                       for (TrackRepository.Track t : found) {
-                          items.add(toPlayableItem(t, "YouTube • " + t.artist));
+                          items.add(toPlayableItem(t, t.artist));
                       }
                       result.sendResult(items);
                   });
@@ -1043,50 +1335,118 @@ jobs:
 
               @Override
               public void onLoadChildren(@NonNull String parentId, @NonNull Result<List<MediaBrowserCompat.MediaItem>> result) {
-                  if (FOLDER_REC.equals(parentId)) {
-                      result.detach();
-                      executor.execute(() -> {
-                          String taste = TrackRepository.getLastTasteQuery(this);
-                          List<TrackRepository.Track> recs = searchTracksList(taste);
-                          TrackRepository.addToDynamicCache(recs);
-                          List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-                          for (TrackRepository.Track t : recs) {
-                              items.add(toPlayableItem(t, "Recomendado • " + t.artist));
-                          }
-                          result.sendResult(items);
-                      });
+                  if (ROOT_ID.equals(parentId)) {
+                      // 3 Pestañas superiores nativas en Android Auto
+                      List<MediaBrowserCompat.MediaItem> tabs = new ArrayList<>();
+                      tabs.add(toFolderItem(TAB_HOME, "Inicio", "Mix InDrive, Top y Mix Largos", false));
+                      tabs.add(toFolderItem(TAB_GENRES, "Géneros", "Bachata, Merengue, Salsa, Típico...", true));
+                      tabs.add(toFolderItem(TAB_LIBRARY, "Biblioteca", "Favoritos, Playlists y Local", false));
+                      result.sendResult(tabs);
                       return;
                   }
 
-                  List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-                  if (ROOT_ID.equals(parentId)) {
-                      items.add(toFolderItem(FOLDER_YT, "Mi Lista YouTube", "Sin anuncios"));
-                      items.add(toFolderItem(FOLDER_FAV, "Favoritos", "Tus canciones marcadas"));
-                      items.add(toFolderItem(FOLDER_REC, "Recomendados para ti", "Según lo que escuchas"));
-                      if (TrackRepository.isLocalMusicEnabled(this)) {
-                          items.add(toFolderItem(FOLDER_LOCAL, "Música del Teléfono", "Archivos locales MP3"));
-                      }
-                  } else if (FOLDER_YT.equals(parentId)) {
-                      for (TrackRepository.Track t : TrackRepository.getSavedYouTubeTracks(this)) {
-                          items.add(toPlayableItem(t, "YouTube • " + t.artist));
-                      }
-                  } else if (FOLDER_FAV.equals(parentId)) {
-                      for (TrackRepository.Track t : TrackRepository.getFavorites(this)) {
-                          items.add(toPlayableItem(t, "Favorito • " + t.artist));
-                      }
-                  } else if (FOLDER_LOCAL.equals(parentId)) {
-                      for (TrackRepository.Track t : TrackRepository.getDeviceLocalTracks(this)) {
-                          items.add(toPlayableItem(t, "Local • " + t.artist));
-                      }
+                  if (TAB_HOME.equals(parentId)) {
+                      List<MediaBrowserCompat.MediaItem> home = new ArrayList<>();
+                      home.add(toFolderItem(F_INDRIVE, "Mix InDrive", "Canciones conocidas y agradables para pasajeros", false));
+                      home.add(toFolderItem(F_NEW, "Lo Más Nuevo (Top)", "Éxitos más sonados del momento", false));
+                      home.add(toFolderItem(F_REC, "Recomendados para ti", "Según el género que escuchas", false));
+                      home.add(toFolderItem(F_LONGMIX, "Mix Largos", "Sets largos con memoria de minuto exacto", false));
+                      result.sendResult(home);
+                      return;
                   }
-                  result.sendResult(items);
+
+                  if (TAB_GENRES.equals(parentId)) {
+                      List<MediaBrowserCompat.MediaItem> genres = new ArrayList<>();
+                      genres.add(toFolderItem(G_BACHATA, "Bachata", "Éxitos más escuchados", false));
+                      genres.add(toFolderItem(G_MERENGUE, "Merengue", "Clásicos y fiesta", false));
+                      genres.add(toFolderItem(G_SALSA, "Salsa", "Salsa dura y romántica", false));
+                      genres.add(toFolderItem(G_TIPICO, "Típico Panameño", "Lo mejor del típico", false));
+                      genres.add(toFolderItem(G_REGGAETON, "Plena / Reggaetón", "Urbano más sonado", false));
+                      genres.add(toFolderItem(G_POP, "Pop / Suave", "Comercial y agradable", false));
+                      result.sendResult(genres);
+                      return;
+                  }
+
+                  if (TAB_LIBRARY.equals(parentId)) {
+                      List<MediaBrowserCompat.MediaItem> lib = new ArrayList<>();
+                      lib.add(toFolderItem(L_FAV, "Favoritos", "Tus canciones con corazón", false));
+                      lib.add(toFolderItem(L_SAVED, "Mi Lista YouTube", "Canciones guardadas", false));
+                      lib.add(toFolderItem(L_RECENT, "Escuchado Recientemente", "Últimas 25 canciones", false));
+                      for (TrackRepository.CustomPlaylist pl : TrackRepository.getCustomPlaylists(this)) {
+                          lib.add(toFolderItem("pl_" + pl.id, pl.name, pl.tracks.size() + " canciones", false));
+                      }
+                      if (TrackRepository.isLocalMusicEnabled(this)) {
+                          lib.add(toFolderItem(L_LOCAL, "Música del Teléfono", "Archivos locales MP3", false));
+                      }
+                      result.sendResult(lib);
+                      return;
+                  }
+
+                  // Carpetas locales / rápidas
+                  if (L_FAV.equals(parentId)) { result.sendResult(toPlayableList(TrackRepository.getFavorites(this))); return; }
+                  if (L_SAVED.equals(parentId)) { result.sendResult(toPlayableList(TrackRepository.getSavedYouTubeTracks(this))); return; }
+                  if (L_RECENT.equals(parentId)) { result.sendResult(toPlayableList(TrackRepository.getRecentTracks(this))); return; }
+                  if (L_LOCAL.equals(parentId)) { result.sendResult(toPlayableList(TrackRepository.getDeviceLocalTracks(this))); return; }
+                  if (parentId.startsWith("pl_")) {
+                      String pid = parentId.substring(3);
+                      for (TrackRepository.CustomPlaylist pl : TrackRepository.getCustomPlaylists(this)) {
+                          if (pl.id.equals(pid)) {
+                              TrackRepository.addToDynamicCache(pl.tracks);
+                              result.sendResult(toPlayableList(pl.tracks));
+                              return;
+                          }
+                      }
+                      result.sendResult(new ArrayList<>());
+                      return;
+                  }
+
+                  // Carpetas dinámicas online (YouTube sin anuncios)
+                  result.detach();
+                  executor.execute(() -> {
+                      List<TrackRepository.Track> tracks;
+                      if (F_INDRIVE.equals(parentId)) {
+                          tracks = buildInDriveMix();
+                      } else if (F_NEW.equals(parentId)) {
+                          tracks = searchFilteredList("exitos latinos nuevos mas escuchados oficial", "normal", true);
+                      } else if (F_REC.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getLastTasteQuery(this), "normal", true);
+                      } else if (F_LONGMIX.equals(parentId)) {
+                          tracks = searchFilteredList("mix bailable salsa merengue bachata reggaeton dj 1 hora", "longmix", false);
+                      } else if (G_BACHATA.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getQueryForGenre("bachata"), "normal", true);
+                      } else if (G_MERENGUE.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getQueryForGenre("merengue"), "normal", true);
+                      } else if (G_SALSA.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getQueryForGenre("salsa"), "normal", true);
+                      } else if (G_TIPICO.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getQueryForGenre("tipico"), "normal", true);
+                      } else if (G_REGGAETON.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getQueryForGenre("reggaeton"), "normal", true);
+                      } else if (G_POP.equals(parentId)) {
+                          tracks = searchFilteredList(TrackRepository.getQueryForGenre("pop"), "normal", true);
+                      } else {
+                          tracks = new ArrayList<>();
+                      }
+                      TrackRepository.addToDynamicCache(tracks);
+                      result.sendResult(toPlayableList(tracks));
+                  });
               }
 
-              private MediaBrowserCompat.MediaItem toFolderItem(String id, String title, String subtitle) {
+              private List<TrackRepository.Track> buildInDriveMix() {
+                  String q = INDRIVE_QUERIES[random.nextInt(INDRIVE_QUERIES.length)];
+                  return searchFilteredList(q, "normal", true);
+              }
+
+              private MediaBrowserCompat.MediaItem toFolderItem(String id, String title, String subtitle, boolean gridChildren) {
+                  Bundle extras = new Bundle();
+                  if (gridChildren) {
+                      extras.putInt("android.media.browse.CONTENT_STYLE_BROWSABLE_HINT", 2);
+                  }
                   MediaDescriptionCompat desc = new MediaDescriptionCompat.Builder()
                       .setMediaId(id)
                       .setTitle(title)
                       .setSubtitle(subtitle)
+                      .setExtras(extras)
                       .build();
                   return new MediaBrowserCompat.MediaItem(desc, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE);
               }
@@ -1096,33 +1456,43 @@ jobs:
                       .setMediaId(t.id)
                       .setTitle(t.title)
                       .setSubtitle(subtitle);
-                  if (t.thumb != null && !t.thumb.isEmpty()) {
-                      b.setIconUri(Uri.parse(t.thumb));
-                  }
+                  if (t.thumb != null && !t.thumb.isEmpty()) b.setIconUri(Uri.parse(t.thumb));
                   return new MediaBrowserCompat.MediaItem(b.build(), MediaBrowserCompat.MediaItem.FLAG_PLAYABLE);
               }
 
-              private List<TrackRepository.Track> searchTracksList(String query) {
+              private List<MediaBrowserCompat.MediaItem> toPlayableList(List<TrackRepository.Track> tracks) {
+                  List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
+                  for (TrackRepository.Track t : tracks) {
+                      if (!TrackRepository.isBlocked(this, t)) {
+                          items.add(toPlayableItem(t, t.artist));
+                      }
+                  }
+                  return items;
+              }
+
+              public List<TrackRepository.Track> searchFilteredList(String query, String mode, boolean avoidRecent) {
                   List<TrackRepository.Track> list = new ArrayList<>();
                   try {
-                      String json = YouTubeAudioHelper.searchYouTubeJson(query);
+                      String json = YouTubeAudioHelper.searchYouTubeJson(query, mode);
                       JSONArray arr = new JSONArray(json);
                       for (int i = 0; i < arr.length(); i++) {
                           JSONObject o = arr.getJSONObject(i);
                           String url = o.optString("url", "");
                           String vid = YouTubeAudioHelper.extractVideoId(url);
-                          list.add(new TrackRepository.Track(
+                          TrackRepository.Track t = new TrackRepository.Track(
                               "yt_" + (vid.isEmpty() ? (System.currentTimeMillis() + i) : vid),
                               o.optString("title", "Canción"),
                               o.optString("artist", "YouTube"),
                               "youtube",
                               url,
-                              o.optString("thumb", "")
-                          ));
+                              o.optString("thumb", ""),
+                              ""
+                          );
+                          if (TrackRepository.isBlocked(this, t)) continue;
+                          if (avoidRecent && TrackRepository.wasRecentlyPlayed(this, t)) continue;
+                          list.add(t);
                       }
-                  } catch (Exception e) {
-                      e.printStackTrace();
-                  }
+                  } catch (Exception e) { e.printStackTrace(); }
                   return list;
               }
 
@@ -1142,15 +1512,49 @@ jobs:
               }
 
               public void playTrackById(String id) {
-                  activeQueue = TrackRepository.getAllActiveTracks(this);
-                  publishQueueToAuto();
-                  for (int i = 0; i < activeQueue.size(); i++) {
-                      if (activeQueue.get(i).id.equals(id)) {
-                          currentIndex = i;
-                          startTrackAsync(activeQueue.get(i));
-                          return;
-                      }
+                  List<TrackRepository.Track> all = TrackRepository.getAllActiveTracks(this);
+                  TrackRepository.Track target = null;
+                  for (TrackRepository.Track t : all) {
+                      if (t.id.equals(id)) { target = t; break; }
                   }
+                  if (target == null) return;
+
+                  // Poner la canción elegida al inicio y armar cola inteligente según el género/modo
+                  activeQueue = new ArrayList<>();
+                  activeQueue.add(target);
+                  currentIndex = 0;
+                  publishQueueToAuto();
+                  startTrackAsync(target);
+
+                  // Rellenar cola inteligente en segundo plano con éxitos conocidos del mismo género o salteado
+                  final TrackRepository.Track seed = target;
+                  if (!"local".equals(seed.sourceType)) {
+                      executor.execute(() -> refillSmartQueue(seed));
+                  } else {
+                      activeQueue = TrackRepository.getDeviceLocalTracks(this);
+                      for (int i = 0; i < activeQueue.size(); i++) {
+                          if (activeQueue.get(i).id.equals(seed.id)) { currentIndex = i; break; }
+                      }
+                      publishQueueToAuto();
+                  }
+              }
+
+              private void refillSmartQueue(TrackRepository.Track seed) {
+                  String mode = TrackRepository.getAutoMode(this);
+                  List<TrackRepository.Track> nextTracks;
+                  if ("salteado".equals(mode)) {
+                      String nextGenre = SALTEADO_ROTATION[salteadoStep % SALTEADO_ROTATION.length];
+                      salteadoStep++;
+                      nextTracks = searchFilteredList(TrackRepository.getQueryForGenre(nextGenre), "normal", true);
+                  } else {
+                      String g = TrackRepository.detectGenre(seed.title + " " + seed.artist);
+                      nextTracks = searchFilteredList(TrackRepository.getQueryForGenre(g), "normal", true);
+                  }
+                  TrackRepository.addToDynamicCache(nextTracks);
+                  for (TrackRepository.Track nt : nextTracks) {
+                      if (!nt.id.equals(seed.id)) activeQueue.add(nt);
+                  }
+                  publishQueueToAuto();
               }
 
               public void resumeOrPlayCurrent() {
@@ -1172,32 +1576,131 @@ jobs:
               }
 
               public void pausePlayback() {
-                  if (mediaPlayer != null && mediaPlayer.isPlaying()) {
-                      mediaPlayer.pause();
-                  }
+                  if (mediaPlayer != null && mediaPlayer.isPlaying()) mediaPlayer.pause();
                   isPlaying = false;
                   updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                   showForegroundNotification();
               }
 
               public void playNext() {
-                  if (activeQueue.isEmpty()) activeQueue = TrackRepository.getAllActiveTracks(this);
-                  if (activeQueue.isEmpty()) return;
-                  if (TrackRepository.isShuffleEnabled(this) && activeQueue.size() > 1) {
-                      int next = random.nextInt(activeQueue.size());
-                      if (next == currentIndex) next = (currentIndex + 1) % activeQueue.size();
-                      currentIndex = next;
-                  } else {
-                      currentIndex = (currentIndex + 1) % activeQueue.size();
+                  if (TrackRepository.isRepeatOne(this) && currentTrack != null) {
+                      startTrackAsync(currentTrack);
+                      return;
                   }
-                  startTrackAsync(activeQueue.get(currentIndex));
+
+                  // Si está en Modo Salteado, rotar al siguiente género conocido
+                  if ("salteado".equals(TrackRepository.getAutoMode(this)) && currentTrack != null && !"local".equals(currentTrack.sourceType)) {
+                      executor.execute(() -> {
+                          String nextGenre = SALTEADO_ROTATION[salteadoStep % SALTEADO_ROTATION.length];
+                          salteadoStep++;
+                          List<TrackRepository.Track> list = searchFilteredList(TrackRepository.getQueryForGenre(nextGenre), "normal", true);
+                          if (!list.isEmpty()) {
+                              TrackRepository.Track pick = list.get(random.nextInt(Math.min(list.size(), 5)));
+                              TrackRepository.addToDynamicCache(list);
+                              activeQueue.add(pick);
+                              currentIndex = activeQueue.size() - 1;
+                              publishQueueToAuto();
+                              startTrackAsync(pick);
+                          }
+                      });
+                      return;
+                  }
+
+                  // Modo Mismo Género: avanzar en la cola o buscar más éxitos del mismo género si llegó al final
+                  if (currentIndex + 1 < activeQueue.size()) {
+                      currentIndex++;
+                      startTrackAsync(activeQueue.get(currentIndex));
+                  } else if (currentTrack != null && !"local".equals(currentTrack.sourceType)) {
+                      final TrackRepository.Track seed = currentTrack;
+                      executor.execute(() -> {
+                          refillSmartQueue(seed);
+                          if (currentIndex + 1 < activeQueue.size()) {
+                              currentIndex++;
+                              startTrackAsync(activeQueue.get(currentIndex));
+                          }
+                      });
+                  } else if (!activeQueue.isEmpty()) {
+                      currentIndex = 0;
+                      startTrackAsync(activeQueue.get(0));
+                  }
               }
 
               public void playPrevious() {
-                  if (activeQueue.isEmpty()) activeQueue = TrackRepository.getAllActiveTracks(this);
                   if (activeQueue.isEmpty()) return;
                   currentIndex = (currentIndex - 1 + activeQueue.size()) % activeQueue.size();
                   startTrackAsync(activeQueue.get(currentIndex));
+              }
+
+              private void preloadNextTrackIfReady() {
+                  if (isPreloading || currentIndex + 1 >= activeQueue.size()) return;
+                  TrackRepository.Track next = activeQueue.get(currentIndex + 1);
+                  if (next == null || !"youtube".equals(next.sourceType)) return;
+                  if (next.id.equals(preloadedTrackId) && (System.currentTimeMillis() - preloadedTimeMs) < 1200000) return;
+
+                  isPreloading = true;
+                  executor.execute(() -> {
+                      try {
+                          String resolved = YouTubeAudioHelper.resolveDirectAudioUrl(next.url);
+                          if (resolved != null && !resolved.isEmpty()) {
+                              preloadedTrackId = next.id;
+                              preloadedAudioUrl = resolved;
+                              preloadedTimeMs = System.currentTimeMillis();
+                          }
+                      } catch (Exception ignored) {}
+                      isPreloading = false;
+                  });
+              }
+
+              public void applyEqualizerPreset() {
+                  if (mediaPlayer == null) return;
+                  try {
+                      int sessionId = mediaPlayer.getAudioSessionId();
+                      if (equalizer != null) { try { equalizer.release(); } catch (Exception ignored) {} }
+                      if (bassBoost != null) { try { bassBoost.release(); } catch (Exception ignored) {} }
+
+                      equalizer = new Equalizer(0, sessionId);
+                      equalizer.setEnabled(true);
+                      bassBoost = new BassBoost(0, sessionId);
+                      bassBoost.setEnabled(true);
+
+                      short bands = equalizer.getNumberOfBands();
+                      short[] range = equalizer.getBandLevelRange();
+                      short minLv = range[0];
+                      short maxLv = range[1];
+                      String preset = TrackRepository.getEqPreset(this);
+
+                      if ("bass".equals(preset)) {
+                          bassBoost.setStrength((short) 850);
+                          for (short i = 0; i < bands; i++) {
+                              equalizer.setBandLevel(i, i <= 1 ? (short)(maxLv * 0.75) : (short)(maxLv * 0.15));
+                          }
+                      } else if ("fiesta".equals(preset)) {
+                          bassBoost.setStrength((short) 650);
+                          for (short i = 0; i < bands; i++) {
+                              short lv = (i == 0 || i == bands - 1) ? (short)(maxLv * 0.7) : (short)(maxLv * 0.25);
+                              equalizer.setBandLevel(i, lv);
+                          }
+                      } else if ("voz".equals(preset)) {
+                          bassBoost.setStrength((short) 150);
+                          for (short i = 0; i < bands; i++) {
+                              short lv = (i >= 1 && i <= bands - 2) ? (short)(maxLv * 0.6) : (short)(minLv * 0.2);
+                              equalizer.setBandLevel(i, lv);
+                          }
+                      } else {
+                          bassBoost.setStrength((short) 300);
+                          for (short i = 0; i < bands; i++) equalizer.setBandLevel(i, (short) 0);
+                      }
+                  } catch (Exception e) { e.printStackTrace(); }
+              }
+
+              private void fadeInPlayer(MediaPlayer mp) {
+                  final int steps = 15;
+                  for (int i = 1; i <= steps; i++) {
+                      final float vol = (float) i / steps;
+                      mainHandler.postDelayed(() -> {
+                          try { if (mp != null && mp.isPlaying()) mp.setVolume(vol, vol); } catch (Exception ignored) {}
+                      }, i * 100L);
+                  }
               }
 
               private void requestAudioFocus() {
@@ -1222,13 +1725,14 @@ jobs:
                   stallCount = 0;
                   lastWatchdogPos = -1;
                   TrackRepository.updateTasteFromTrack(this, track);
+                  TrackRepository.recordPlayedHistory(this, track);
 
                   updateMetadata(track, null, -1);
                   updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
                   mediaSession.setActive(true);
                   showForegroundNotification();
 
-                  // Descargar portada HD en paralelo para mostrarla rápido en Android Auto
+                  // Portada HD en paralelo
                   executor.execute(() -> {
                       Bitmap bmp = YouTubeAudioHelper.fetchAlbumArt(track.thumb);
                       if (bmp != null && currentTrack != null && currentTrack.id.equals(track.id)) {
@@ -1239,13 +1743,16 @@ jobs:
                       }
                   });
 
-                  // Extraer audio y reproducir con WakeLock para evitar silencios
                   executor.execute(() -> {
                       try {
                           requestAudioFocus();
                           String playableSource = track.url;
                           if ("youtube".equals(track.sourceType)) {
-                              playableSource = YouTubeAudioHelper.resolveDirectAudioUrl(track.url);
+                              if (track.id.equals(preloadedTrackId) && (System.currentTimeMillis() - preloadedTimeMs) < 1200000) {
+                                  playableSource = preloadedAudioUrl;
+                              } else {
+                                  playableSource = YouTubeAudioHelper.resolveDirectAudioUrl(track.url);
+                              }
                               if (playableSource == null || playableSource.isEmpty()) {
                                   updatePlaybackState(PlaybackStateCompat.STATE_ERROR);
                                   return;
@@ -1255,6 +1762,7 @@ jobs:
                           final String finalUrl = playableSource;
                           if (mediaPlayer != null) {
                               try {
+                                  mediaPlayer.setVolume(0.2f, 0.2f);
                                   mediaPlayer.reset();
                                   mediaPlayer.release();
                               } catch (Exception ignored) {}
@@ -1276,19 +1784,27 @@ jobs:
                           }
 
                           mediaPlayer.setOnPreparedListener(mp -> {
+                              mp.setVolume(0.05f, 0.05f);
+                              // Retomar minuto exacto en Mix Largos (>10 min)
+                              int dur = mp.getDuration();
+                              if (dur > 600000) {
+                                  int savedPos = TrackRepository.getLongMixPosition(KeilerMusicService.this, track.id);
+                                  if (savedPos > 10000 && savedPos < dur - 15000) {
+                                      mp.seekTo(savedPos);
+                                  }
+                              }
                               mp.start();
                               isPlaying = true;
-                              updateMetadata(track, currentArt, mp.getDuration());
+                              applyEqualizerPreset();
+                              fadeInPlayer(mp);
+                              updateMetadata(track, currentArt, dur);
                               updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                               showForegroundNotification();
                           });
 
                           mediaPlayer.setOnInfoListener((mp, what, extra) -> {
-                              if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
-                                  updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
-                              } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
-                                  updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
-                              }
+                              if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
+                              else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                               return false;
                           });
 
@@ -1313,9 +1829,7 @@ jobs:
                       .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, track.id)
                       .putString(MediaMetadataCompat.METADATA_KEY_TITLE, track.title)
                       .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, track.artist);
-                  if (durationMs > 0) {
-                      b.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs);
-                  }
+                  if (durationMs > 0) b.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs);
                   if (track.thumb != null && !track.thumb.isEmpty()) {
                       b.putString(MediaMetadataCompat.METADATA_KEY_ART_URI, track.thumb);
                       b.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, track.thumb);
@@ -1343,40 +1857,50 @@ jobs:
                   }
 
                   boolean isFav = currentTrack != null && TrackRepository.isFavorite(this, currentTrack.id);
-                  boolean isShuf = TrackRepository.isShuffleEnabled(this);
+                  boolean isSalteado = "salteado".equals(TrackRepository.getAutoMode(this));
+                  boolean isRep = TrackRepository.isRepeatOne(this);
 
                   PlaybackStateCompat.Builder builder = new PlaybackStateCompat.Builder()
                       .setActions(actions)
                       .setState(state, pos, isPlaying ? 1.0f : 0f)
                       .addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
-                          ACTION_TOGGLE_FAV,
-                          isFav ? "Quitar Favorito" : "Favorito",
+                          ACTION_TOGGLE_FAV, isFav ? "Quitar Favorito" : "Favorito",
                           isFav ? R.drawable.ic_fav_on : R.drawable.ic_fav_off
                       ).build())
                       .addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
-                          ACTION_TOGGLE_SHUFFLE,
-                          isShuf ? "Aleatorio ON" : "Aleatorio OFF",
-                          isShuf ? R.drawable.ic_shuffle_on : R.drawable.ic_shuffle_off
+                          ACTION_TOGGLE_MODE, isSalteado ? "Modo Salteado" : "Mismo Género",
+                          isSalteado ? R.drawable.ic_mode_mix : R.drawable.ic_mode_genre
+                      ).build())
+                      .addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
+                          ACTION_BLOCK, "Bloquear Canción", R.drawable.ic_block
+                      ).build())
+                      .addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
+                          ACTION_REPEAT, isRep ? "Repetir ON" : "Repetir OFF",
+                          isRep ? R.drawable.ic_repeat_on : R.drawable.ic_repeat_off
                       ).build());
 
                   mediaSession.setPlaybackState(builder.build());
               }
 
               public void notifyCatalogChanged() {
-                  activeQueue = TrackRepository.getAllActiveTracks(this);
-                  publishQueueToAuto();
                   notifyChildrenChanged(ROOT_ID);
-                  notifyChildrenChanged(FOLDER_YT);
-                  notifyChildrenChanged(FOLDER_FAV);
-                  notifyChildrenChanged(FOLDER_REC);
-                  notifyChildrenChanged(FOLDER_LOCAL);
+                  notifyChildrenChanged(TAB_HOME);
+                  notifyChildrenChanged(TAB_LIBRARY);
+                  notifyChildrenChanged(L_FAV);
+                  notifyChildrenChanged(L_SAVED);
+                  notifyChildrenChanged(L_RECENT);
+                  notifyChildrenChanged(L_LOCAL);
               }
 
               public String getCurrentStatusJson() {
                   String cid = currentTrack != null ? currentTrack.id : "";
+                  String cTitle = currentTrack != null ? currentTrack.title.replace("\"", "'") : "";
                   boolean fav = currentTrack != null && TrackRepository.isFavorite(this, cid);
-                  boolean shuf = TrackRepository.isShuffleEnabled(this);
-                  return "{\"playing\":" + isPlaying + ",\"currentId\":\"" + cid + "\",\"fav\":" + fav + ",\"shuffle\":" + shuf + "}";
+                  String mode = TrackRepository.getAutoMode(this);
+                  boolean rep = TrackRepository.isRepeatOne(this);
+                  String eq = TrackRepository.getEqPreset(this);
+                  return "{\"playing\":" + isPlaying + ",\"currentId\":\"" + cid + "\",\"title\":\"" + cTitle
+                      + "\",\"fav\":" + fav + ",\"mode\":\"" + mode + "\",\"repeat\":" + rep + ",\"eq\":\"" + eq + "\"}";
               }
 
               private void showForegroundNotification() {
@@ -1406,7 +1930,7 @@ jobs:
               private void createNotificationChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel channel = new NotificationChannel(
-                          CHANNEL_ID, "Keiler Audio Auto Pro", NotificationManager.IMPORTANCE_LOW
+                          CHANNEL_ID, "Keiler Audio Ultimate", NotificationManager.IMPORTANCE_LOW
                       );
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(channel);
@@ -1415,11 +1939,10 @@ jobs:
 
               @Override
               public void onDestroy() {
-                  watchdogHandler.removeCallbacks(stallWatchdog);
-                  if (mediaPlayer != null) {
-                      mediaPlayer.release();
-                      mediaPlayer = null;
-                  }
+                  mainHandler.removeCallbacks(watchdog);
+                  if (equalizer != null) { try { equalizer.release(); } catch (Exception ignored) {} }
+                  if (bassBoost != null) { try { bassBoost.release(); } catch (Exception ignored) {} }
+                  if (mediaPlayer != null) { mediaPlayer.release(); mediaPlayer = null; }
                   if (mediaSession != null) mediaSession.release();
                   executor.shutdownNow();
                   super.onDestroy();
@@ -1455,7 +1978,6 @@ jobs:
               private WebView webView;
               private final ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
               private final ExecutorService suggestExecutor = Executors.newSingleThreadExecutor();
-              private final ExecutorService recExecutor = Executors.newSingleThreadExecutor();
 
               @SuppressLint("SetJavaScriptEnabled")
               @Override
@@ -1495,9 +2017,7 @@ jobs:
               public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
                   super.onRequestPermissionsResult(requestCode, permissions, grantResults);
                   if (requestCode == 202) {
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().notifyCatalogChanged();
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().notifyCatalogChanged();
                       runOnUiThread(() -> webView.evaluateJavascript("window.refreshAll && window.refreshAll()", null));
                   }
               }
@@ -1518,21 +2038,11 @@ jobs:
                   }
 
                   @JavascriptInterface
-                  public void searchYouTube(String query) {
+                  public void searchYouTube(String query, String mode) {
                       searchExecutor.execute(() -> {
-                          String jsonResult = YouTubeAudioHelper.searchYouTubeJson(query);
+                          String jsonResult = YouTubeAudioHelper.searchYouTubeJson(query, mode == null ? "auto" : mode);
                           String b64 = toBase64(jsonResult);
                           runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSearchResultsB64('" + b64 + "')", null));
-                      });
-                  }
-
-                  @JavascriptInterface
-                  public void loadRecommendations() {
-                      recExecutor.execute(() -> {
-                          String taste = TrackRepository.getLastTasteQuery(MainActivity.this);
-                          String jsonResult = YouTubeAudioHelper.searchYouTubeJson(taste);
-                          String b64 = toBase64(jsonResult);
-                          runOnUiThread(() -> webView.evaluateJavascript("window.onRecommendationsB64('" + b64 + "')", null));
                       });
                   }
 
@@ -1544,9 +2054,7 @@ jobs:
                   @JavascriptInterface
                   public void saveYouTubeTracksJson(String json) {
                       TrackRepository.saveYouTubeTracksJson(MainActivity.this, json);
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().notifyCatalogChanged();
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().notifyCatalogChanged();
                   }
 
                   @JavascriptInterface
@@ -1555,19 +2063,44 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public String getRecentJson() {
+                      return tracksToJson(TrackRepository.getRecentTracks(MainActivity.this));
+                  }
+
+                  @JavascriptInterface
+                  public String getCustomPlaylistsJson() {
+                      return TrackRepository.getCustomPlaylistsRawJson(MainActivity.this);
+                  }
+
+                  @JavascriptInterface
+                  public void saveCustomPlaylistsJson(String json) {
+                      TrackRepository.saveCustomPlaylistsRawJson(MainActivity.this, json);
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().notifyCatalogChanged();
+                  }
+
+                  @JavascriptInterface
                   public boolean toggleFavoriteTrack(String id, String title, String artist, String sourceType, String url, String thumb) {
-                      TrackRepository.Track t = new TrackRepository.Track(id, title, artist, sourceType, url, thumb);
+                      TrackRepository.Track t = new TrackRepository.Track(id, title, artist, sourceType, url, thumb, "");
                       boolean nowFav = TrackRepository.toggleFavorite(MainActivity.this, t);
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().notifyCatalogChanged();
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().notifyCatalogChanged();
                       return nowFav;
                   }
 
                   @JavascriptInterface
-                  public boolean toggleShuffle() {
-                      boolean next = !TrackRepository.isShuffleEnabled(MainActivity.this);
-                      TrackRepository.setShuffleEnabled(MainActivity.this, next);
+                  public void setAutoMode(String mode) {
+                      TrackRepository.setAutoMode(MainActivity.this, mode);
+                  }
+
+                  @JavascriptInterface
+                  public void setEqPreset(String preset) {
+                      TrackRepository.setEqPreset(MainActivity.this, preset);
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().applyEqualizerPreset();
+                  }
+
+                  @JavascriptInterface
+                  public boolean toggleRepeat() {
+                      boolean next = !TrackRepository.isRepeatOne(MainActivity.this);
+                      TrackRepository.setRepeatOne(MainActivity.this, next);
                       return next;
                   }
 
@@ -1580,9 +2113,7 @@ jobs:
                   public void setLocalEnabled(boolean enabled) {
                       TrackRepository.setLocalMusicEnabled(MainActivity.this, enabled);
                       if (enabled) runOnUiThread(() -> ensureAudioPermission());
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().notifyCatalogChanged();
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().notifyCatalogChanged();
                   }
 
                   @JavascriptInterface
@@ -1592,9 +2123,7 @@ jobs:
 
                   @JavascriptInterface
                   public void playId(String id) {
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().playTrackById(id);
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().playTrackById(id);
                   }
 
                   @JavascriptInterface
@@ -1607,24 +2136,18 @@ jobs:
 
                   @JavascriptInterface
                   public void next() {
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().playNext();
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().playNext();
                   }
 
                   @JavascriptInterface
                   public void prev() {
-                      if (KeilerMusicService.getInstance() != null) {
-                          KeilerMusicService.getInstance().playPrevious();
-                      }
+                      if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().playPrevious();
                   }
 
                   @JavascriptInterface
                   public String getStatus() {
-                      if (KeilerMusicService.getInstance() != null) {
-                          return KeilerMusicService.getInstance().getCurrentStatusJson();
-                      }
-                      return "{\"playing\":false,\"currentId\":\"\",\"fav\":false,\"shuffle\":false}";
+                      if (KeilerMusicService.getInstance() != null) return KeilerMusicService.getInstance().getCurrentStatusJson();
+                      return "{\"playing\":false,\"currentId\":\"\",\"title\":\"\",\"fav\":false,\"mode\":\"same\",\"repeat\":false,\"eq\":\"auto\"}";
                   }
 
                   private String tracksToJson(List<TrackRepository.Track> list) {
@@ -1655,7 +2178,6 @@ jobs:
               protected void onDestroy() {
                   searchExecutor.shutdownNow();
                   suggestExecutor.shutdownNow();
-                  recExecutor.shutdownNow();
                   super.onDestroy();
               }
           }
@@ -1670,5 +2192,5 @@ jobs:
       - name: Upload Android Auto APK
         uses: actions/upload-artifact@v4
         with:
-          name: Keiler-Android-Auto-v3-Pro
+          name: Keiler-Android-Auto-v4-Ultimate
           path: app/build/outputs/apk/debug/app-debug.apk
