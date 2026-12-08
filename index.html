@@ -3,47 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Keiler Auto Music v4.2</title>
+  <title>Keiler Auto Music v4.3</title>
   <style>
-    :root {
-      --bg: #080c14; --card: #111827; --accent: #00e5ff; --gold: #ffb300;
-      --yt: #ff1744; --text: #f8fafc; --muted: #94a3b8;
-    }
+    :root { --bg: #080c14; --card: #111827; --accent: #00e5ff; --gold: #ffb300; --yt: #ff1744; --text: #f8fafc; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 130px; }
 
-    /* Pantalla de Login / Bloqueo */
-    #authOverlay {
-      position: fixed; inset: 0; background: #060911; z-index: 999;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .auth-card {
-      width: 100%; max-width: 360px; background: var(--card);
-      border: 1px solid rgba(0,229,255,0.28); border-radius: 20px; padding: 24px 20px;
-      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    }
-    .auth-card h2 {
-      font-size: 1.25rem; margin-bottom: 6px;
-      background: linear-gradient(90deg, var(--accent), #fff);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
+    #authOverlay { position: fixed; inset: 0; background: #060911; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid rgba(0,229,255,0.28); border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .auth-card h2 { font-size: 1.25rem; margin-bottom: 6px; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .auth-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
-    .auth-card input {
-      width: 100%; background: #0b1120; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 0.92rem;
-      margin-bottom: 10px; outline: none;
-    }
-    .auth-card input:focus { border-color: var(--accent); }
-    .auth-card button {
-      width: 100%; background: var(--accent); color: #041019; border: none;
-      border-radius: 12px; padding: 13px; font-weight: 800; font-size: 0.95rem; cursor: pointer;
-    }
+    .auth-card input { width: 100%; background: #0b1120; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 0.92rem; margin-bottom: 10px; outline: none; }
+    .auth-card button { width: 100%; background: var(--accent); color: #041019; border: none; border-radius: 12px; padding: 13px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
     #authMsg { margin-top: 12px; font-size: 0.8rem; color: #f87171; min-height: 20px; }
 
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
     header h1 { font-size: 1.1rem; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     header p { font-size: 0.68rem; color: var(--muted); }
     .hdr-right { display: flex; align-items: center; gap: 6px; }
@@ -67,7 +41,6 @@
     .search-wrap { position: relative; margin-bottom: 10px; }
     .search-box { display: flex; gap: 8px; }
     .search-box input { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 0.9rem; outline: none; }
-    .search-box input:focus { border-color: var(--accent); }
     .search-box button { background: var(--yt); color: #fff; border: none; border-radius: 12px; padding: 0 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
     .suggestions-box { position: absolute; top: 48px; left: 0; right: 0; background: #141d2e; border: 1px solid rgba(0,229,255,0.45); border-radius: 14px; overflow: hidden; z-index: 99; box-shadow: 0 14px 30px rgba(0,0,0,0.7); display: none; }
     .suggestions-box.show { display: block; }
@@ -96,6 +69,7 @@
     .btn-fav { background: rgba(255,23,68,0.14); color: #ff4081; }
     .btn-pl { background: rgba(255,179,0,0.15); color: var(--gold); }
     .btn-del { background: rgba(239,68,68,0.14); color: #f87171; }
+    .btn-more { width: 100%; background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.35); border-radius: 12px; padding: 12px; font-weight: 800; font-size: 0.85rem; margin-top: 6px; cursor: pointer; }
     .empty-msg { text-align: center; color: var(--muted); font-size: 0.83rem; padding: 24px 12px; background: var(--card); border-radius: 14px; }
     .pl-header { display: flex; gap: 8px; margin-bottom: 10px; }
     .pl-header input { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 0.85rem; }
@@ -113,7 +87,6 @@
 </head>
 <body>
 
-  <!-- Pantalla de Acceso -->
   <div id="authOverlay">
     <div class="auth-card">
       <h2>KEILER AUTO MUSIC</h2>
@@ -128,10 +101,10 @@
   <header>
     <div>
       <h1>KEILER AUTO MUSIC</h1>
-      <p id="userBadge">v4.2 • Acceso verificado</p>
+      <p id="userBadge">v4.3 • Listas Ilimitadas</p>
     </div>
     <div class="hdr-right">
-      <div class="pill">v4.2</div>
+      <div class="pill">v4.3</div>
       <button class="btn-out" onclick="doLogout()">Salir</button>
     </div>
   </header>
@@ -165,28 +138,28 @@
   <div class="search-wrap">
     <div class="search-box">
       <input type="text" id="ytQuery" autocomplete="off" placeholder="Buscar canción, artista o mix largo..."
-             oninput="onQueryTyping()" onkeydown="if(event.key==='Enter') doSearchYT('auto')" />
-      <button onclick="doSearchYT('auto')">Buscar</button>
+             oninput="onQueryTyping()" onkeydown="if(event.key==='Enter') doSearchYT('auto', false)" />
+      <button onclick="doSearchYT('auto', false)">Buscar</button>
     </div>
     <div class="suggestions-box" id="suggestionsBox"></div>
   </div>
 
   <div class="chips">
-    <div class="chip chip-indrive" onclick="quickSearch('pop latino suave y salsa romantica exitos oficial','normal')">🚗 Mix InDrive</div>
-    <div class="chip chip-mix" onclick="quickSearch('mix bailable salsa merengue bachata dj 1 hora','longmix')">🎧 Mix Largos</div>
-    <div class="chip" onclick="quickSearch('exitos latinos mas sonados nuevos oficial','normal')">🔥 Lo Más Nuevo</div>
-    <div class="chip" onclick="quickSearch('exitos bachata clasica y nueva oficial','normal')">Bachata</div>
-    <div class="chip" onclick="quickSearch('exitos merengue clasico bailable oficial','normal')">Merengue</div>
-    <div class="chip" onclick="quickSearch('exitos salsa clasica y romantica oficial','normal')">Salsa</div>
-    <div class="chip" onclick="quickSearch('exitos musica tipica panameña oficial','normal')">Típico</div>
-    <div class="chip" onclick="quickSearch('exitos reggaeton plena panama oficial','normal')">Plena</div>
+    <div class="chip chip-indrive" onclick="loadCat('indrive','normal',false)">🚗 Mix InDrive</div>
+    <div class="chip chip-mix" onclick="loadCat('longmix','longmix',false)">🎧 Mix Largos</div>
+    <div class="chip" onclick="loadCat('new','normal',false)">🔥 Lo Más Nuevo</div>
+    <div class="chip" onclick="loadCat('bachata','normal',false)">Bachata</div>
+    <div class="chip" onclick="loadCat('merengue','normal',false)">Merengue</div>
+    <div class="chip" onclick="loadCat('salsa','normal',false)">Salsa</div>
+    <div class="chip" onclick="loadCat('tipico','normal',false)">Típico</div>
+    <div class="chip" onclick="loadCat('reggaeton','normal',false)">Plena</div>
   </div>
 
   <div class="tabs">
     <button class="tab-btn active" id="tabSaved" onclick="switchTab('saved')">Lista</button>
     <button class="tab-btn" id="tabFav" onclick="switchTab('fav')">Favs</button>
     <button class="tab-btn" id="tabPlaylists" onclick="switchTab('playlists')">Playlists</button>
-    <button class="tab-btn" id="tabResults" onclick="switchTab('results')">Buscar</button>
+    <button class="tab-btn" id="tabResults" onclick="switchTab('results')">Explorar</button>
     <button class="tab-btn" id="tabLocal" onclick="switchTab('local')">Local</button>
   </div>
 
@@ -207,7 +180,8 @@
 
   <script>
     let activeTab = "saved", ytSaved = [], favTracks = [], playlists = [], ytResults = [], localTracks = [];
-    let currentId = "", currentTitle = "", isPlaying = false, isRepeat = false, autoMode = "same", eqPreset = "auto", searching = false, suggestTimer = null;
+    let currentId = "", currentTitle = "", isPlaying = false, isRepeat = false, autoMode = "same", eqPreset = "auto";
+    let searching = false, suggestTimer = null, lastCategory = "", lastCategoryMode = "normal";
 
     function hasBridge() { return typeof window.AndroidAutoBridge !== "undefined"; }
     function decodeB64Utf8(b64) {
@@ -245,9 +219,7 @@
           document.getElementById("authMsg").style.color = "#f87171";
           document.getElementById("authMsg").textContent = res.message || "Acceso denegado";
         }
-      } catch (e) {
-        document.getElementById("authMsg").textContent = "Error al verificar acceso";
-      }
+      } catch (e) { document.getElementById("authMsg").textContent = "Error al verificar acceso"; }
     };
 
     function refreshAll() {
@@ -293,24 +265,45 @@
         list.forEach(text => {
           const div = document.createElement("div"); div.className = "sug-item";
           div.innerHTML = `<span>🔍</span><span>${escapeHtml(text)}</span>`;
-          div.onclick = () => { document.getElementById("ytQuery").value = text; hideSuggestions(); doSearchYT("auto"); };
+          div.onclick = () => { document.getElementById("ytQuery").value = text; hideSuggestions(); doSearchYT("auto", false); };
           box.appendChild(div);
         });
         box.classList.add("show");
       } catch (e) { hideSuggestions(); }
     };
     function hideSuggestions() { document.getElementById("suggestionsBox").classList.remove("show"); }
-    function quickSearch(q, mode) { document.getElementById("ytQuery").value = q; doSearchYT(mode); }
-    function doSearchYT(mode) {
-      const q = document.getElementById("ytQuery").value.trim(); if (!q) return;
-      hideSuggestions(); document.getElementById("ytQuery").blur(); searching = true; switchTab("results");
-      if (hasBridge()) window.AndroidAutoBridge.searchYouTube(q, mode || "auto");
+
+    function loadCat(cat, mode, append) {
+      lastCategory = cat; lastCategoryMode = mode;
+      hideSuggestions();
+      if (!append) { ytResults = []; searching = true; }
+      switchTab("results");
+      if (hasBridge()) window.AndroidAutoBridge.loadCategory(cat, mode, !!append);
     }
-    window.onYouTubeSearchResultsB64 = function(b64) {
+
+    function doSearchYT(mode, append) {
+      const q = document.getElementById("ytQuery").value.trim(); if (!q) return;
+      lastCategory = "";
+      hideSuggestions(); document.getElementById("ytQuery").blur();
+      if (!append) { ytResults = []; searching = true; }
+      switchTab("results");
+      if (hasBridge()) window.AndroidAutoBridge.searchYouTube(q, mode || "auto", !!append);
+    }
+
+    window.onYouTubeSearchResultsB64 = function(b64, append) {
       searching = false;
-      try { ytResults = JSON.parse(decodeB64Utf8(b64) || "[]"); } catch (e) { ytResults = []; }
+      try {
+        const incoming = JSON.parse(decodeB64Utf8(b64) || "[]");
+        if (append) {
+          const seen = new Set(ytResults.map(x => x.url));
+          incoming.forEach(item => { if (!seen.has(item.url)) ytResults.push(item); });
+        } else {
+          ytResults = incoming;
+        }
+      } catch (e) { if (!append) ytResults = []; }
       if (activeTab === "results") renderList();
     };
+
     function addAndPlay(item) {
       const newTrack = { id: "yt_" + Date.now(), title: item.title, artist: item.artist, sourceType: "youtube", url: item.url, thumb: item.thumb || "" };
       ytSaved.unshift(newTrack);
@@ -348,13 +341,21 @@
     function renderList() {
       const box = document.getElementById("mainList"); box.innerHTML = "";
       if (activeTab === "results") {
-        if (searching) { box.innerHTML = `<div class="empty-msg">Buscando éxitos sin anuncios...</div>`; return; }
-        if (!ytResults.length) { box.innerHTML = `<div class="empty-msg">Busca una canción o toca Mix InDrive / Mix Largos arriba.</div>`; return; }
+        if (searching) { box.innerHTML = `<div class="empty-msg">Cargando canciones variadas sin anuncios...</div>`; return; }
+        if (!ytResults.length) { box.innerHTML = `<div class="empty-msg">Busca arriba o toca Mix InDrive, Mix Largos o cualquier género.</div>`; return; }
         ytResults.forEach(r => {
           const div = document.createElement("div"); div.className = "item";
           div.innerHTML = `<img class="thumb" src="${escapeHtml(r.thumb || "")}" onerror="this.style.display='none'" /><div class="item-meta"><div class="item-title">${escapeHtml(r.title)}</div><div class="item-sub">${escapeHtml(r.artist)}</div></div><div class="item-actions"><button class="btn-sm btn-add">▶ Sonar</button></div>`;
           div.querySelector(".btn-add").onclick = () => addAndPlay(r); box.appendChild(div);
-        }); return;
+        });
+        if (lastCategory) {
+          const more = document.createElement("button");
+          more.className = "btn-more";
+          more.textContent = "+ Cargar más canciones diferentes";
+          more.onclick = () => loadCat(lastCategory, lastCategoryMode, true);
+          box.appendChild(more);
+        }
+        return;
       }
       if (activeTab === "playlists") {
         const hdr = document.createElement("div"); hdr.className = "pl-header";
