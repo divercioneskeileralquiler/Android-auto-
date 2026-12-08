@@ -22,7 +22,7 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Generate Android Auto Project with NewPipeExtractor & Local Switch
+      - name: Generate Android Auto Project v2.1 (YouTube Search + Suggestions + Local)
         run: |
           mkdir -p app/src/main/java/com/keiler/autoplayer
           mkdir -p app/src/main/res/xml
@@ -31,7 +31,7 @@ jobs:
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/index.html
 
-          # settings.gradle (Incluye JitPack para NewPipeExtractor)
+          # settings.gradle
           cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
@@ -66,7 +66,7 @@ jobs:
           android.enableJetifier=true
           EOF
 
-          # app/build.gradle (Con Desugaring para NewPipeExtractor 0.27.1 + OkHttp)
+          # app/build.gradle
           cat << 'EOF' > app/build.gradle
           plugins {
               id 'com.android.application'
@@ -80,8 +80,8 @@ jobs:
                   applicationId "com.keiler.autoplayer"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0-YT-Auto"
+                  versionCode 3
+                  versionName "2.1-YT-Suggest"
                   multiDexEnabled true
               }
 
@@ -192,7 +192,7 @@ jobs:
           </manifest>
           EOF
 
-          # OkHttpDownloaderImpl.java (Cliente HTTP requerido por NewPipeExtractor)
+          # OkHttpDownloaderImpl.java (Con cookies de consentimiento y cabeceras YouTube)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/OkHttpDownloaderImpl.java
           package com.keiler.autoplayer;
 
@@ -226,6 +226,10 @@ jobs:
                   return instance;
               }
 
+              public OkHttpClient getClient() {
+                  return client;
+              }
+
               @Override
               public Response execute(Request request) throws IOException, ReCaptchaException {
                   String httpMethod = request.httpMethod();
@@ -243,7 +247,9 @@ jobs:
                   okhttp3.Request.Builder builder = new okhttp3.Request.Builder()
                       .method(httpMethod, requestBody)
                       .url(url)
-                      .addHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0");
+                      .addHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0")
+                      .addHeader("Accept-Language", "es-PA,es;q=0.9,en;q=0.8")
+                      .addHeader("Cookie", "SOCS=CAI");
 
                   for (Map.Entry<String, List<String>> pair : headers.entrySet()) {
                       String headerName = pair.getKey();
@@ -277,7 +283,7 @@ jobs:
           }
           EOF
 
-          # YouTubeAudioHelper.java (Búsqueda y extracción de audio directo sin anuncios)
+          # YouTubeAudioHelper.java (Sugerencias en vivo + Búsqueda doble NewPipe/InnerTube + Audio directo)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/YouTubeAudioHelper.java
           package com.keiler.autoplayer;
 
@@ -286,28 +292,73 @@ jobs:
           import org.schabi.newpipe.extractor.InfoItem;
           import org.schabi.newpipe.extractor.NewPipe;
           import org.schabi.newpipe.extractor.ServiceList;
+          import org.schabi.newpipe.extractor.localization.Localization;
           import org.schabi.newpipe.extractor.search.SearchExtractor;
           import org.schabi.newpipe.extractor.stream.AudioStream;
           import org.schabi.newpipe.extractor.stream.StreamExtractor;
           import org.schabi.newpipe.extractor.stream.StreamInfoItem;
+          import java.net.URLEncoder;
+          import java.nio.charset.StandardCharsets;
           import java.util.Collections;
           import java.util.List;
+          import okhttp3.MediaType;
+          import okhttp3.OkHttpClient;
+          import okhttp3.Request;
+          import okhttp3.RequestBody;
+          import okhttp3.Response;
 
           public class YouTubeAudioHelper {
               private static boolean initialized = false;
 
               public static synchronized void ensureInit() {
                   if (!initialized) {
-                      NewPipe.init(OkHttpDownloaderImpl.getInstance());
+                      NewPipe.init(OkHttpDownloaderImpl.getInstance(), new Localization("es", "PA"));
                       initialized = true;
                   }
               }
 
+              // Sugerencias de autocompletado en tiempo real de YouTube
+              public static String getSuggestionsJson(String query) {
+                  try {
+                      if (query == null || query.trim().isEmpty()) return "[]";
+                      String encoded = URLEncoder.encode(query.trim(), StandardCharsets.UTF_8.name());
+                      String url = "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=es&q=" + encoded;
+
+                      OkHttpClient client = OkHttpDownloaderImpl.getInstance().getClient();
+                      Request req = new Request.Builder()
+                          .url(url)
+                          .header("User-Agent", "Mozilla/5.0")
+                          .build();
+
+                      try (Response resp = client.newCall(req).execute()) {
+                          if (!resp.isSuccessful() || resp.body() == null) return "[]";
+                          String body = resp.body().string();
+                          JSONArray root = new JSONArray(body);
+                          if (root.length() >= 2) {
+                              JSONArray sug = root.getJSONArray(1);
+                              JSONArray out = new JSONArray();
+                              int max = Math.min(sug.length(), 8);
+                              for (int i = 0; i < max; i++) {
+                                  out.put(sug.getString(i));
+                              }
+                              return out.toString();
+                          }
+                      }
+                  } catch (Exception e) {
+                      e.printStackTrace();
+                  }
+                  return "[]";
+              }
+
+              // Búsqueda principal: intenta NewPipeExtractor y si falla usa YouTube InnerTube directo
               public static String searchYouTubeJson(String query) {
+                  if (query == null || query.trim().isEmpty()) return "[]";
+
+                  // 1. Intento con NewPipeExtractor
                   try {
                       ensureInit();
                       SearchExtractor extractor = ServiceList.YouTube.getSearchExtractor(
-                          query,
+                          query.trim(),
                           Collections.singletonList("videos"),
                           ""
                       );
@@ -329,10 +380,100 @@ jobs:
                               if (count >= 15) break;
                           }
                       }
-                      return arr.toString();
+                      if (arr.length() > 0) return arr.toString();
+                  } catch (Exception e) {
+                      e.printStackTrace();
+                  }
+
+                  // 2. Respaldo directo con YouTube InnerTube API
+                  return searchInnerTubeFallback(query.trim());
+              }
+
+              private static String searchInnerTubeFallback(String query) {
+                  try {
+                      OkHttpClient client = OkHttpDownloaderImpl.getInstance().getClient();
+                      JSONObject payload = new JSONObject();
+                      JSONObject context = new JSONObject();
+                      JSONObject clientObj = new JSONObject();
+                      clientObj.put("hl", "es");
+                      clientObj.put("gl", "PA");
+                      clientObj.put("clientName", "WEB");
+                      clientObj.put("clientVersion", "2.20241010.01.00");
+                      context.put("client", clientObj);
+                      payload.put("context", context);
+                      payload.put("query", query);
+
+                      RequestBody body = RequestBody.create(
+                          payload.toString(),
+                          MediaType.parse("application/json; charset=utf-8")
+                      );
+
+                      Request req = new Request.Builder()
+                          .url("https://www.youtube.com/youtubei/v1/search?prettyPrint=false")
+                          .post(body)
+                          .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+                          .header("Content-Type", "application/json")
+                          .build();
+
+                      try (Response resp = client.newCall(req).execute()) {
+                          if (!resp.isSuccessful() || resp.body() == null) return "[]";
+                          String raw = resp.body().string();
+                          JSONObject root = new JSONObject(raw);
+                          JSONArray arr = new JSONArray();
+                          extractVideoRenderers(root, arr);
+                          return arr.toString();
+                      }
                   } catch (Exception e) {
                       e.printStackTrace();
                       return "[]";
+                  }
+              }
+
+              private static void extractVideoRenderers(Object node, JSONArray out) {
+                  if (out.length() >= 15 || node == null) return;
+                  if (node instanceof JSONObject) {
+                      JSONObject obj = (JSONObject) node;
+                      if (obj.has("videoRenderer")) {
+                          try {
+                              JSONObject vr = obj.getJSONObject("videoRenderer");
+                              String videoId = vr.optString("videoId", "");
+                              if (!videoId.isEmpty()) {
+                                  String title = "";
+                                  if (vr.has("title")) {
+                                      JSONObject tObj = vr.getJSONObject("title");
+                                      if (tObj.has("runs")) {
+                                          title = tObj.getJSONArray("runs").getJSONObject(0).optString("text", "");
+                                      } else {
+                                          title = tObj.optString("simpleText", "");
+                                      }
+                                  }
+                                  String artist = "YouTube";
+                                  if (vr.has("ownerText") && vr.getJSONObject("ownerText").has("runs")) {
+                                      artist = vr.getJSONObject("ownerText").getJSONArray("runs").getJSONObject(0).optString("text", "YouTube");
+                                  }
+                                  if (!title.isEmpty()) {
+                                      JSONObject item = new JSONObject();
+                                      item.put("title", title);
+                                      item.put("artist", artist);
+                                      item.put("url", "https://www.youtube.com/watch?v=" + videoId);
+                                      item.put("duration", 180);
+                                      out.put(item);
+                                  }
+                              }
+                          } catch (Exception ignored) {}
+                          return;
+                      }
+                      JSONArray names = obj.names();
+                      if (names != null) {
+                          for (int i = 0; i < names.length(); i++) {
+                              extractVideoRenderers(obj.opt(names.optString(i)), out);
+                          }
+                      }
+                  } else if (node instanceof JSONArray) {
+                      JSONArray arr = (JSONArray) node;
+                      for (int i = 0; i < arr.length(); i++) {
+                          extractVideoRenderers(arr.opt(i), out);
+                      }
                   }
               }
 
@@ -368,7 +509,7 @@ jobs:
           }
           EOF
 
-          # TrackRepository.java (Gestiona lista YouTube + interruptor de Música Local MediaStore)
+          # TrackRepository.java
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/TrackRepository.java
           package com.keiler.autoplayer;
 
@@ -507,7 +648,7 @@ jobs:
           }
           EOF
 
-          # KeilerMusicService.java (Android Auto con carpetas YouTube y Música Local)
+          # KeilerMusicService.java
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/KeilerMusicService.java
           package com.keiler.autoplayer;
 
@@ -842,7 +983,7 @@ jobs:
           }
           EOF
 
-          # MainActivity.java (Puente entre index.html, buscador YouTube y Switch Local)
+          # MainActivity.java (Puente Base64 UTF-8 + Sugerencias en vivo)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/MainActivity.java
           package com.keiler.autoplayer;
 
@@ -852,6 +993,7 @@ jobs:
           import android.content.pm.PackageManager;
           import android.os.Build;
           import android.os.Bundle;
+          import android.util.Base64;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
@@ -859,6 +1001,7 @@ jobs:
           import androidx.annotation.NonNull;
           import androidx.appcompat.app.AppCompatActivity;
           import androidx.core.content.ContextCompat;
+          import java.nio.charset.StandardCharsets;
           import java.util.List;
           import java.util.concurrent.ExecutorService;
           import java.util.concurrent.Executors;
@@ -867,6 +1010,7 @@ jobs:
 
               private WebView webView;
               private final ExecutorService searchExecutor = Executors.newSingleThreadExecutor();
+              private final ExecutorService suggestExecutor = Executors.newSingleThreadExecutor();
 
               @SuppressLint("SetJavaScriptEnabled")
               @Override
@@ -913,13 +1057,27 @@ jobs:
                   }
               }
 
+              private String toBase64(String text) {
+                  if (text == null) text = "[]";
+                  return Base64.encodeToString(text.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+              }
+
               public class AutoBridge {
+                  @JavascriptInterface
+                  public void getSuggestions(String query) {
+                      suggestExecutor.execute(() -> {
+                          String jsonResult = YouTubeAudioHelper.getSuggestionsJson(query);
+                          String b64 = toBase64(jsonResult);
+                          runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSuggestionsB64('" + b64 + "')", null));
+                      });
+                  }
+
                   @JavascriptInterface
                   public void searchYouTube(String query) {
                       searchExecutor.execute(() -> {
                           String jsonResult = YouTubeAudioHelper.searchYouTubeJson(query);
-                          String safe = jsonResult.replace("\\", "\\\\").replace("'", "\\'");
-                          runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSearchResults('" + safe + "')", null));
+                          String b64 = toBase64(jsonResult);
+                          runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSearchResultsB64('" + b64 + "')", null));
                       });
                   }
 
@@ -1013,13 +1171,14 @@ jobs:
 
                   private String escape(String s) {
                       if (s == null) return "";
-                      return s.replace("\\", "\\\\").replace("\"", "\\\"");
+                      return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", " ");
                   }
               }
 
               @Override
               protected void onDestroy() {
                   searchExecutor.shutdownNow();
+                  suggestExecutor.shutdownNow();
                   super.onDestroy();
               }
           }
