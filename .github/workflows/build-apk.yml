@@ -1,4 +1,4 @@
-name: Build Keiler Auto Music v5.0 Brand Admin APK
+name: Build Keiler Auto Music v5.1 AllInOne APK
 
 on:
   push:
@@ -22,14 +22,13 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Generate Android Auto Project v5.0
+      - name: Generate Android Auto Project v5.1 All-in-One
         run: |
           mkdir -p app/src/main/java/com/keiler/autoplayer
           mkdir -p app/src/main/res/xml
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/drawable
           mkdir -p app/src/main/assets
-          cp index.html app/src/main/assets/index.html
 
           # settings.gradle
           cat << 'EOF' > settings.gradle
@@ -80,8 +79,8 @@ jobs:
                   applicationId "com.keiler.autoplayer"
                   minSdk 24
                   targetSdk 34
-                  versionCode 9
-                  versionName "5.0-BrandAdmin"
+                  versionCode 10
+                  versionName "5.1-AllInOne"
                   multiDexEnabled true
               }
 
@@ -252,7 +251,486 @@ jobs:
           </manifest>
           EOF
 
-          # AccessManager.java (Usuarios + Candado 1 Celular + Config de Marca y Mensajes)
+          # index.html INTEGRADO DIRECTAMENTE (Nunca se desfasa)
+          cat << 'EOF' > app/src/main/assets/index.html
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <title>Keiler Auto Music v5.1</title>
+            <style>
+              :root { --bg: #080c14; --card: #111827; --accent: #00e5ff; --gold: #ffb300; --yt: #ff1744; --text: #f8fafc; --muted: #94a3b8; }
+              * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+              body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 130px; }
+
+              #adminBanner {
+                display: none; background: linear-gradient(90deg, rgba(0,229,255,0.22), rgba(255,179,0,0.22));
+                border: 1px solid rgba(0,229,255,0.5); border-radius: 12px; padding: 10px 12px;
+                margin-bottom: 12px; font-size: 0.84rem; color: #f8fafc; align-items: center; justify-content: space-between; gap: 10px;
+              }
+              #adminBanner button { background: rgba(255,255,255,0.14); color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; cursor: pointer; }
+
+              #authOverlay { position: fixed; inset: 0; background: #060911; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+              .auth-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid rgba(0,229,255,0.28); border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+              .auth-logo { width: 76px; height: 76px; border-radius: 16px; object-fit: cover; margin-bottom: 10px; display: none; border: 2px solid var(--accent); }
+              .auth-card h2 { font-size: 1.25rem; margin-bottom: 6px; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+              .auth-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+              .auth-card input { width: 100%; background: #0b1120; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 0.92rem; margin-bottom: 10px; outline: none; }
+              .auth-card button { width: 100%; background: var(--accent); color: #041019; border: none; border-radius: 12px; padding: 13px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+              #authMsg { margin-top: 12px; font-size: 0.8rem; color: #f87171; min-height: 20px; }
+
+              header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+              .brand-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+              .hdr-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; display: none; border: 1px solid rgba(0,229,255,0.4); flex-shrink: 0; }
+              header h1 { font-size: 1.05rem; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+              header p { font-size: 0.68rem; color: var(--muted); }
+              .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+              .pill { font-size: 0.64rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+              .btn-out { background: rgba(239,68,68,0.16); color: #f87171; border: none; border-radius: 8px; padding: 5px 8px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+
+              .control-panel { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+              .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+              .row label { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
+              .seg-group { display: flex; gap: 5px; }
+              .seg-btn { border: 1px solid rgba(255,255,255,0.12); background: #0b1120; color: var(--muted); padding: 6px 10px; border-radius: 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+              .seg-btn.active { background: rgba(0,229,255,0.18); color: var(--accent); border-color: var(--accent); }
+              .seg-btn.active-gold { background: rgba(255,179,0,0.18); color: var(--gold); border-color: var(--gold); }
+              .toggle { position: relative; width: 46px; height: 24px; flex-shrink: 0; }
+              .toggle input { opacity: 0; width: 0; height: 0; }
+              .slider { position: absolute; cursor: pointer; inset: 0; background: #334155; border-radius: 999px; transition: 0.25s; }
+              .slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
+              input:checked + .slider { background: var(--accent); }
+              input:checked + .slider:before { transform: translateX(22px); background: #041019; }
+
+              .search-wrap { position: relative; margin-bottom: 10px; }
+              .search-box { display: flex; gap: 8px; }
+              .search-box input { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 0.9rem; outline: none; }
+              .search-box button { background: var(--yt); color: #fff; border: none; border-radius: 12px; padding: 0 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+              .suggestions-box { position: absolute; top: 48px; left: 0; right: 0; background: #141d2e; border: 1px solid rgba(0,229,255,0.45); border-radius: 14px; overflow: hidden; z-index: 99; box-shadow: 0 14px 30px rgba(0,0,0,0.7); display: none; }
+              .suggestions-box.show { display: block; }
+              .sug-item { padding: 11px 14px; font-size: 0.86rem; color: #e2e8f0; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+
+              .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+              .chip { white-space: nowrap; background: #162033; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+              .chip-indrive { background: rgba(0,229,255,0.16); color: var(--accent); border-color: rgba(0,229,255,0.4); }
+              .chip-mix { background: rgba(255,179,0,0.15); color: var(--gold); border-color: rgba(255,179,0,0.35); }
+
+              .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; }
+              .tab-btn { padding: 9px 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: var(--card); color: var(--muted); font-weight: 700; font-size: 0.7rem; cursor: pointer; }
+              .tab-btn.active { background: rgba(0,229,255,0.16); color: var(--accent); border-color: var(--accent); }
+
+              .list { display: flex; flex-direction: column; gap: 8px; }
+              .item { background: var(--card); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.06); }
+              .item.playing { border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,255,0.16); }
+              .thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: #1e293b; flex-shrink: 0; }
+              .item-meta { flex: 1; overflow: hidden; }
+              .item-title { font-weight: 700; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+              .item-sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+              .item-actions { display: flex; gap: 5px; }
+              .btn-sm { border: none; border-radius: 9px; padding: 7px 9px; font-weight: 700; font-size: 0.75rem; cursor: pointer; }
+              .btn-add { background: var(--accent); color: #041019; }
+              .btn-play { background: rgba(0,229,255,0.16); color: var(--accent); }
+              .btn-fav { background: rgba(255,23,68,0.14); color: #ff4081; }
+              .btn-pl { background: rgba(255,179,0,0.15); color: var(--gold); }
+              .btn-del { background: rgba(239,68,68,0.14); color: #f87171; }
+              .btn-more { width: 100%; background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.35); border-radius: 12px; padding: 12px; font-weight: 800; font-size: 0.85rem; margin-top: 6px; cursor: pointer; }
+              .empty-msg { text-align: center; color: var(--muted); font-size: 0.83rem; padding: 24px 12px; background: var(--card); border-radius: 14px; }
+              .pl-header { display: flex; gap: 8px; margin-bottom: 10px; }
+              .pl-header input { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 0.85rem; }
+              .pl-header button { background: var(--accent); color: #041019; border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; font-size: 0.8rem; }
+
+              .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(12, 18, 30, 0.97); backdrop-filter: blur(12px); border-top: 1px solid rgba(0,229,255,0.25); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+              .now-box { flex: 1; overflow: hidden; }
+              .now-box small { color: var(--accent); font-size: 0.65rem; font-weight: 800; display: block; }
+              .now-box span { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+              .ctrls { display: flex; gap: 6px; }
+              .c-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: #1e293b; color: #fff; font-size: 0.95rem; cursor: pointer; }
+              .c-main { background: var(--accent); color: #041019; font-weight: 800; }
+              .c-on { background: rgba(0,229,255,0.22); color: var(--accent); border: 1px solid var(--accent); }
+            </style>
+          </head>
+          <body>
+
+            <div id="authOverlay">
+              <div class="auth-card">
+                <img id="authLogo" class="auth-logo" alt="Logo" />
+                <h2 id="authTitle">KEILER AUTO MUSIC</h2>
+                <p>Ingresa tu usuario asignado para activar la app y Android Auto</p>
+                <input type="text" id="loginUser" placeholder="Usuario (ej. jaison)" autocomplete="off" />
+                <input type="password" id="loginPin" placeholder="Clave / PIN" />
+                <button onclick="doLogin()">Ingresar</button>
+                <div id="authMsg">Verificando acceso...</div>
+              </div>
+            </div>
+
+            <div id="adminBanner">
+              <span id="adminBannerText"></span>
+              <button onclick="dismissBanner()">✕</button>
+            </div>
+
+            <header>
+              <div class="brand-left">
+                <img id="hdrLogo" class="hdr-logo" alt="Logo" />
+                <div>
+                  <h1 id="hdrTitle">KEILER AUTO MUSIC</h1>
+                  <p id="userBadge">v5.1 • Acceso verificado</p>
+                </div>
+              </div>
+              <div class="hdr-right">
+                <div class="pill">v5.1</div>
+                <button class="btn-out" onclick="doLogout()">Salir</button>
+              </div>
+            </header>
+
+            <div class="control-panel">
+              <div class="row">
+                <label>Secuencia Auto:</label>
+                <div class="seg-group">
+                  <button class="seg-btn active" id="modeSame" onclick="setMode('same')">Mismo Género</button>
+                  <button class="seg-btn" id="modeSalteado" onclick="setMode('salteado')">Mix Salteado</button>
+                </div>
+              </div>
+              <div class="row">
+                <label>Ecualizador:</label>
+                <div class="seg-group">
+                  <button class="seg-btn active" id="eq_auto" onclick="setEq('auto')">Auto</button>
+                  <button class="seg-btn" id="eq_bass" onclick="setEq('bass')">Bass</button>
+                  <button class="seg-btn" id="eq_fiesta" onclick="setEq('fiesta')">Fiesta</button>
+                  <button class="seg-btn" id="eq_voz" onclick="setEq('voz')">Voz</button>
+                </div>
+              </div>
+              <div class="row">
+                <label>Leer música local del teléfono</label>
+                <label class="toggle">
+                  <input type="checkbox" id="localToggle" onchange="toggleLocalMusic(this.checked)" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="search-wrap">
+              <div class="search-box">
+                <input type="text" id="ytQuery" autocomplete="off" placeholder="Buscar canción, artista o mix largo..."
+                       oninput="onQueryTyping()" onkeydown="if(event.key==='Enter') doSearchYT('auto', false)" />
+                <button onclick="doSearchYT('auto', false)">Buscar</button>
+              </div>
+              <div class="suggestions-box" id="suggestionsBox"></div>
+            </div>
+
+            <div class="chips">
+              <div class="chip chip-indrive" onclick="loadCat('indrive','normal',false)">🚗 Mix InDrive</div>
+              <div class="chip chip-mix" onclick="loadCat('longmix','longmix',false)">🎧 Mix Largos</div>
+              <div class="chip" onclick="loadCat('new','normal',false)">🔥 Lo Más Nuevo</div>
+              <div class="chip" onclick="loadCat('bachata','normal',false)">Bachata</div>
+              <div class="chip" onclick="loadCat('merengue','normal',false)">Merengue</div>
+              <div class="chip" onclick="loadCat('salsa','normal',false)">Salsa</div>
+              <div class="chip" onclick="loadCat('tipico','normal',false)">Típico</div>
+              <div class="chip" onclick="loadCat('reggaeton','normal',false)">Plena</div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab-btn active" id="tabSaved" onclick="switchTab('saved')">Lista</button>
+              <button class="tab-btn" id="tabFav" onclick="switchTab('fav')">Favs</button>
+              <button class="tab-btn" id="tabPlaylists" onclick="switchTab('playlists')">Playlists</button>
+              <button class="tab-btn" id="tabResults" onclick="switchTab('results')">Explorar</button>
+              <button class="tab-btn" id="tabLocal" onclick="switchTab('local')">Local</button>
+            </div>
+
+            <div class="list" id="mainList"></div>
+
+            <div class="player-bar">
+              <div class="now-box">
+                <small id="playStatus">LISTO PARA ANDROID AUTO</small>
+                <span id="nowTitle">Elige una canción</span>
+              </div>
+              <div class="ctrls">
+                <button class="c-btn" id="btnRepeat" onclick="toggleRepeat()">🔁</button>
+                <button class="c-btn" onclick="prevTrack()">⏮</button>
+                <button class="c-btn c-main" id="btnPlayPause" onclick="togglePlay()">▶</button>
+                <button class="c-btn" onclick="nextTrack()">⏭</button>
+              </div>
+            </div>
+
+            <script>
+              const CONFIG_URL = "https://rifa-5e1ec-default-rtdb.firebaseio.com/keiler_auto_users/_config.json";
+              let activeTab = "saved", ytSaved = [], favTracks = [], playlists = [], ytResults = [], localTracks = [];
+              let currentId = "", currentTitle = "", statusMsg = "", isPlaying = false, isRepeat = false, autoMode = "same", eqPreset = "auto";
+              let searching = false, suggestTimer = null, lastCategory = "", lastCategoryMode = "normal", dismissedBannerText = "";
+
+              function hasBridge() { return typeof window.AndroidAutoBridge !== "undefined"; }
+              function decodeB64Utf8(b64) {
+                const bin = atob(b64); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+                return new TextDecoder("utf-8").decode(bytes);
+              }
+              function escapeHtml(str) { return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+              function isFavId(id) { return favTracks.some(f => f.id === id); }
+
+              function dismissBanner() {
+                dismissedBannerText = document.getElementById("adminBannerText").textContent;
+                document.getElementById("adminBanner").style.display = "none";
+              }
+
+              // Carga directa en vivo de Nombre, Logo y Mensaje del Admin cada 15s
+              async function fetchRemoteBrandConfig() {
+                try {
+                  const res = await fetch(CONFIG_URL + "?t=" + Date.now(), { cache: "no-store" });
+                  if (!res.ok) return;
+                  const cfg = await res.json();
+                  if (!cfg) return;
+                  if (cfg.appName && cfg.appName.trim()) {
+                    document.getElementById("hdrTitle").textContent = cfg.appName.trim();
+                    document.getElementById("authTitle").textContent = cfg.appName.trim();
+                    document.title = cfg.appName.trim();
+                  }
+                  if (cfg.appLogo && cfg.appLogo.trim()) {
+                    const hl = document.getElementById("hdrLogo");
+                    const al = document.getElementById("authLogo");
+                    hl.src = cfg.appLogo; hl.style.display = "block";
+                    al.src = cfg.appLogo; al.style.display = "inline-block";
+                  } else {
+                    document.getElementById("hdrLogo").style.display = "none";
+                    document.getElementById("authLogo").style.display = "none";
+                  }
+                  const msgText = cfg.announcement ? ("📢 " + cfg.announcement) : "";
+                  if (cfg.announcementActive && msgText) {
+                    if (msgText !== dismissedBannerText) {
+                      document.getElementById("adminBannerText").textContent = msgText;
+                      document.getElementById("adminBanner").style.display = "flex";
+                    }
+                  } else {
+                    document.getElementById("adminBanner").style.display = "none";
+                  }
+                } catch (e) {}
+              }
+
+              function doLogin() {
+                const u = document.getElementById("loginUser").value.trim();
+                const p = document.getElementById("loginPin").value.trim();
+                if (!u || !p) { document.getElementById("authMsg").textContent = "Escribe usuario y clave"; return; }
+                document.getElementById("authMsg").style.color = "#00e5ff";
+                document.getElementById("authMsg").textContent = "Verificando con servidor...";
+                if (hasBridge()) window.AndroidAutoBridge.loginUser(u, p);
+              }
+
+              function doLogout() {
+                if (hasBridge()) window.AndroidAutoBridge.logoutUser();
+                document.getElementById("authOverlay").style.display = "flex";
+                document.getElementById("authMsg").style.color = "#f87171";
+                document.getElementById("authMsg").textContent = "Sesión cerrada";
+              }
+
+              window.onAuthResultB64 = function(b64) {
+                try {
+                  const res = JSON.parse(decodeB64Utf8(b64));
+                  if (res.valid) {
+                    document.getElementById("authOverlay").style.display = "none";
+                    document.getElementById("userBadge").textContent = `Usuario: ${res.user} • Vence: ${res.expires}`;
+                    refreshAll();
+                  } else {
+                    document.getElementById("authOverlay").style.display = "flex";
+                    document.getElementById("authMsg").style.color = "#f87171";
+                    document.getElementById("authMsg").textContent = res.message || "Acceso denegado";
+                  }
+                } catch (e) { document.getElementById("authMsg").textContent = "Error al verificar acceso"; }
+              };
+
+              function refreshAll() {
+                if (hasBridge()) {
+                  try {
+                    ytSaved = JSON.parse(window.AndroidAutoBridge.getYouTubeTracksJson() || "[]");
+                    favTracks = JSON.parse(window.AndroidAutoBridge.getFavoritesJson() || "[]");
+                    playlists = JSON.parse(window.AndroidAutoBridge.getCustomPlaylistsJson() || "[]");
+                    const localOn = window.AndroidAutoBridge.isLocalEnabled();
+                    document.getElementById("localToggle").checked = localOn;
+                    localTracks = localOn ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
+                  } catch (e) {}
+                }
+                renderList();
+              }
+
+              function setMode(m) { autoMode = m; if (hasBridge()) window.AndroidAutoBridge.setAutoMode(m); updateControlsUI(); }
+              function setEq(p) { eqPreset = p; if (hasBridge()) window.AndroidAutoBridge.setEqPreset(p); updateControlsUI(); }
+              function updateControlsUI() {
+                document.getElementById("modeSame").className = "seg-btn" + (autoMode === "same" ? " active" : "");
+                document.getElementById("modeSalteado").className = "seg-btn" + (autoMode === "salteado" ? " active-gold" : "");
+                ["auto","bass","fiesta","voz"].forEach(k => document.getElementById("eq_" + k).className = "seg-btn" + (eqPreset === k ? " active" : ""));
+                document.getElementById("btnRepeat").classList.toggle("c-on", isRepeat);
+              }
+              function toggleLocalMusic(checked) {
+                if (hasBridge()) {
+                  window.AndroidAutoBridge.setLocalEnabled(checked);
+                  setTimeout(() => { localTracks = checked ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : []; if (activeTab === "local") renderList(); }, 500);
+                }
+              }
+              function onQueryTyping() {
+                const q = document.getElementById("ytQuery").value.trim();
+                clearTimeout(suggestTimer);
+                if (q.length < 2) { hideSuggestions(); return; }
+                suggestTimer = setTimeout(() => { if (hasBridge()) window.AndroidAutoBridge.getSuggestions(q); }, 180);
+              }
+              window.onYouTubeSuggestionsB64 = function(b64) {
+                try {
+                  const list = JSON.parse(decodeB64Utf8(b64) || "[]");
+                  const box = document.getElementById("suggestionsBox");
+                  if (!list.length || document.getElementById("ytQuery").value.trim().length < 2) { hideSuggestions(); return; }
+                  box.innerHTML = "";
+                  list.forEach(text => {
+                    const div = document.createElement("div"); div.className = "sug-item";
+                    div.innerHTML = `<span>🔍</span><span>${escapeHtml(text)}</span>`;
+                    div.onclick = () => { document.getElementById("ytQuery").value = text; hideSuggestions(); doSearchYT("auto", false); };
+                    box.appendChild(div);
+                  });
+                  box.classList.add("show");
+                } catch (e) { hideSuggestions(); }
+              };
+              function hideSuggestions() { document.getElementById("suggestionsBox").classList.remove("show"); }
+
+              function loadCat(cat, mode, append) {
+                lastCategory = cat; lastCategoryMode = mode;
+                hideSuggestions();
+                if (!append) { ytResults = []; searching = true; }
+                switchTab("results");
+                if (hasBridge()) window.AndroidAutoBridge.loadCategory(cat, mode, !!append);
+              }
+              function doSearchYT(mode, append) {
+                const q = document.getElementById("ytQuery").value.trim(); if (!q) return;
+                lastCategory = "";
+                hideSuggestions(); document.getElementById("ytQuery").blur();
+                if (!append) { ytResults = []; searching = true; }
+                switchTab("results");
+                if (hasBridge()) window.AndroidAutoBridge.searchYouTube(q, mode || "auto", !!append);
+              }
+              window.onYouTubeSearchResultsB64 = function(b64, append) {
+                searching = false;
+                try {
+                  const incoming = JSON.parse(decodeB64Utf8(b64) || "[]");
+                  if (append) {
+                    const seen = new Set(ytResults.map(x => x.url));
+                    incoming.forEach(item => { if (!seen.has(item.url)) ytResults.push(item); });
+                  } else { ytResults = incoming; }
+                } catch (e) { if (!append) ytResults = []; }
+                if (activeTab === "results") renderList();
+              };
+              function addAndPlay(item) {
+                const newTrack = { id: "yt_" + Date.now(), title: item.title, artist: item.artist, sourceType: "youtube", url: item.url, thumb: item.thumb || "" };
+                ytSaved.unshift(newTrack);
+                currentId = newTrack.id; currentTitle = newTrack.title; statusMsg = "CARGANDO AUDIO..."; isPlaying = true;
+                if (hasBridge()) {
+                  window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
+                  window.AndroidAutoBridge.playId(newTrack.id);
+                }
+                syncBar();
+              }
+              function toggleFavObj(t) {
+                if (hasBridge()) {
+                  window.AndroidAutoBridge.toggleFavoriteTrack(t.id, t.title, t.artist, t.sourceType || "youtube", t.url, t.thumb || "");
+                  favTracks = JSON.parse(window.AndroidAutoBridge.getFavoritesJson() || "[]");
+                }
+                renderList();
+              }
+              function createPlaylist() {
+                const name = document.getElementById("newPlName").value.trim(); if (!name) return;
+                playlists.unshift({ id: String(Date.now()), name, tracks: [] });
+                if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists));
+                renderList();
+              }
+              function addTrackToPlaylist(t) {
+                if (!playlists.length) return alert("Primero crea una playlist en la pestaña Playlists.");
+                const pick = prompt("¿A qué playlist? Escribe el número:\n" + playlists.map((p, i) => `${i + 1}. ${p.name}`).join("\n"), "1");
+                const idx = parseInt(pick, 10) - 1; if (isNaN(idx) || !playlists[idx]) return;
+                playlists[idx].tracks.unshift(t);
+                if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists));
+                alert("Agregada a " + playlists[idx].name);
+              }
+              function deletePlaylist(id) { playlists = playlists.filter(p => p.id !== id); if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists)); renderList(); }
+              function removeSaved(id) { ytSaved = ytSaved.filter(t => t.id !== id); if (hasBridge()) window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved)); renderList(); }
+              function switchTab(tab) {
+                activeTab = tab;
+                ["saved","fav","playlists","results","local"].forEach(k => document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle("active", k === tab));
+                renderList();
+              }
+              function renderList() {
+                const box = document.getElementById("mainList"); box.innerHTML = "";
+                if (activeTab === "results") {
+                  if (searching) { box.innerHTML = `<div class="empty-msg">Cargando canciones variadas sin anuncios...</div>`; return; }
+                  if (!ytResults.length) { box.innerHTML = `<div class="empty-msg">Sin resultados. Intenta otra búsqueda o toca Mix InDrive / cualquier género arriba.</div>`; return; }
+                  ytResults.forEach(r => {
+                    const div = document.createElement("div"); div.className = "item";
+                    div.innerHTML = `<img class="thumb" src="${escapeHtml(r.thumb || "")}" onerror="this.style.display='none'" /><div class="item-meta"><div class="item-title">${escapeHtml(r.title)}</div><div class="item-sub">${escapeHtml(r.artist)}</div></div><div class="item-actions"><button class="btn-sm btn-add">▶ Sonar</button></div>`;
+                    div.querySelector(".btn-add").onclick = () => addAndPlay(r); box.appendChild(div);
+                  });
+                  if (lastCategory) {
+                    const more = document.createElement("button"); more.className = "btn-more"; more.textContent = "+ Cargar más canciones diferentes";
+                    more.onclick = () => loadCat(lastCategory, lastCategoryMode, true); box.appendChild(more);
+                  }
+                  return;
+                }
+                if (activeTab === "playlists") {
+                  const hdr = document.createElement("div"); hdr.className = "pl-header";
+                  hdr.innerHTML = `<input id="newPlName" placeholder="Nueva playlist..." /><button onclick="createPlaylist()">+ Crear</button>`;
+                  box.appendChild(hdr);
+                  if (!playlists.length) { const em = document.createElement("div"); em.className = "empty-msg"; em.textContent = "Crea playlists aquí para verlas en Android Auto."; box.appendChild(em); return; }
+                  playlists.forEach(p => {
+                    const div = document.createElement("div"); div.className = "item";
+                    div.innerHTML = `<div class="item-meta"><div class="item-title">📁 ${escapeHtml(p.name)}</div><div class="item-sub">${p.tracks.length} canciones</div></div><div class="item-actions"><button class="btn-sm btn-del">✕</button></div>`;
+                    div.querySelector(".btn-del").onclick = () => deletePlaylist(p.id); box.appendChild(div);
+                  }); return;
+                }
+                if (activeTab === "local") {
+                  if (!document.getElementById("localToggle").checked) { box.innerHTML = `<div class="empty-msg">Activa el interruptor para leer música local.</div>`; return; }
+                  if (!localTracks.length) { box.innerHTML = `<div class="empty-msg">No se encontraron archivos MP3 locales.</div>`; return; }
+                  renderPlayableArray(box, localTracks, false); return;
+                }
+                const arr = activeTab === "fav" ? favTracks : ytSaved;
+                if (!arr.length) { box.innerHTML = `<div class="empty-msg">${activeTab === "fav" ? "Aún no tienes favoritos." : "Tu lista está vacía. Busca arriba o toca Mix InDrive."}</div>`; return; }
+                renderPlayableArray(box, arr, activeTab === "saved");
+              }
+              function renderPlayableArray(box, arr, allowDelete) {
+                arr.forEach(t => {
+                  const div = document.createElement("div"); div.className = "item" + (t.id === currentId ? " playing" : "");
+                  div.innerHTML = `${t.thumb ? `<img class="thumb" src="${escapeHtml(t.thumb)}" onerror="this.style.display='none'" />` : ""}<div class="item-meta"><div class="item-title">${escapeHtml(t.title)}</div><div class="item-sub">${escapeHtml(t.artist)}</div></div><div class="item-actions"><button class="btn-sm btn-fav">${isFavId(t.id) ? "♥" : "♡"}</button><button class="btn-sm btn-pl">+📁</button><button class="btn-sm btn-play">▶</button>${allowDelete ? `<button class="btn-sm btn-del">✕</button>` : ""}</div>`;
+                  div.querySelector(".item-meta").onclick = () => playTrack(t.id);
+                  div.querySelector(".btn-play").onclick = () => playTrack(t.id);
+                  div.querySelector(".btn-fav").onclick = () => toggleFavObj(t);
+                  div.querySelector(".btn-pl").onclick = () => addTrackToPlaylist(t);
+                  if (allowDelete) div.querySelector(".btn-del").onclick = () => removeSaved(t.id);
+                  box.appendChild(div);
+                });
+              }
+              function playTrack(id) { currentId = id; statusMsg = "CARGANDO AUDIO..."; isPlaying = true; if (hasBridge()) window.AndroidAutoBridge.playId(id); syncBar(); }
+              function togglePlay() { isPlaying = !isPlaying; if (hasBridge()) window.AndroidAutoBridge.togglePlayPause(isPlaying); syncBar(); }
+              function toggleRepeat() { if (hasBridge()) isRepeat = window.AndroidAutoBridge.toggleRepeat(); updateControlsUI(); }
+              function nextTrack() { if (hasBridge()) window.AndroidAutoBridge.next(); setTimeout(pollStatus, 400); }
+              function prevTrack() { if (hasBridge()) window.AndroidAutoBridge.prev(); setTimeout(pollStatus, 400); }
+              function syncBar() {
+                document.getElementById("nowTitle").textContent = currentTitle || "Elige una canción";
+                document.getElementById("playStatus").textContent = statusMsg || (isPlaying ? (autoMode === "salteado" ? "SONANDO • MIX SALTEADO" : "SONANDO • MISMO GÉNERO") : "EN PAUSA");
+                document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸" : "▶";
+                updateControlsUI(); renderList();
+              }
+              function pollStatus() {
+                if (!hasBridge()) return;
+                try {
+                  const st = JSON.parse(window.AndroidAutoBridge.getStatus());
+                  isPlaying = !!st.playing; if (st.currentId) currentId = st.currentId; if (st.title) currentTitle = st.title;
+                  if (st.statusText) statusMsg = st.statusText;
+                  if (st.mode) autoMode = st.mode; if (st.eq) eqPreset = st.eq; isRepeat = !!st.repeat; syncBar();
+                } catch (e) {}
+              }
+              document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) hideSuggestions(); });
+
+              fetchRemoteBrandConfig();
+              setInterval(fetchRemoteBrandConfig, 15000);
+              if (hasBridge()) window.AndroidAutoBridge.checkSavedAccess();
+              else document.getElementById("authOverlay").style.display = "none";
+              setInterval(pollStatus, 2000);
+            </script>
+          </body>
+          </html>
+          EOF
+
+          # AccessManager.java
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/AccessManager.java
           package com.keiler.autoplayer;
 
@@ -274,12 +752,7 @@ jobs:
           public class AccessManager {
               private static final String DB_BASE = "https://rifa-5e1ec-default-rtdb.firebaseio.com/keiler_auto_users/";
               private static final String PREFS = "keiler_auth_prefs";
-              private static final String K_USER = "auth_user";
-              private static final String K_PIN = "auth_pin";
-              private static final String K_VALID = "auth_valid";
-              private static final String K_EXPIRES = "auth_expires";
-              private static final String K_MSG = "auth_msg";
-              private static final String K_CONFIG = "app_remote_config";
+              private static final String K_USER = "auth_user", K_PIN = "auth_pin", K_VALID = "auth_valid", K_EXPIRES = "auth_expires", K_MSG = "auth_msg";
 
               @SuppressLint("HardwareIds")
               public static String getDeviceId(Context ctx) {
@@ -291,22 +764,6 @@ jobs:
               public static String getSavedPin(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_PIN, ""); }
               public static String getSavedExpires(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_EXPIRES, ""); }
               public static String getLastMessage(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_MSG, "Inicia sesión para continuar"); }
-
-              public static String fetchAppConfigJson(Context ctx) {
-                  try {
-                      OkHttpClient client = OkHttpDownloaderImpl.getInstance().getFastClient();
-                      try (Response resp = client.newCall(new Request.Builder().url(DB_BASE + "_config.json").get().build()).execute()) {
-                          if (resp.isSuccessful() && resp.body() != null) {
-                              String body = resp.body().string().trim();
-                              if (!body.isEmpty() && !"null".equals(body)) {
-                                  ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(K_CONFIG, body).commit();
-                                  return body;
-                              }
-                          }
-                      }
-                  } catch (Exception ignored) {}
-                  return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_CONFIG, "{}");
-              }
 
               public static void logout(Context ctx) {
                   ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -413,8 +870,8 @@ jobs:
               private final OkHttpClient fastClient;
 
               private OkHttpDownloaderImpl() {
-                  this.client = new OkHttpClient.Builder().readTimeout(12, TimeUnit.SECONDS).connectTimeout(8, TimeUnit.SECONDS).build();
-                  this.fastClient = new OkHttpClient.Builder().readTimeout(5, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS).build();
+                  this.client = new OkHttpClient.Builder().readTimeout(15, TimeUnit.SECONDS).connectTimeout(10, TimeUnit.SECONDS).build();
+                  this.fastClient = new OkHttpClient.Builder().readTimeout(6, TimeUnit.SECONDS).connectTimeout(6, TimeUnit.SECONDS).build();
               }
               public static synchronized OkHttpDownloaderImpl getInstance() {
                   if (instance == null) instance = new OkHttpDownloaderImpl();
@@ -452,7 +909,7 @@ jobs:
           }
           EOF
 
-          # YouTubeAudioHelper.java
+          # YouTubeAudioHelper.java (Cliente actualizado + Respaldo sólido NewPipe)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/YouTubeAudioHelper.java
           package com.keiler.autoplayer;
 
@@ -556,7 +1013,9 @@ jobs:
                   List<JSONObject> combined = new ArrayList<>();
                   Set<String> seenIds = new HashSet<>();
                   for (String q : queries) {
-                      for (JSONObject item : searchInnerTubeList(q, mode)) {
+                      List<JSONObject> batch = searchInnerTubeList(q, mode);
+                      if (batch.isEmpty()) batch = searchNewPipeList(q);
+                      for (JSONObject item : batch) {
                           String vid = extractVideoId(item.optString("url", ""));
                           if (!vid.isEmpty() && !seenIds.contains(vid)) { seenIds.add(vid); combined.add(item); }
                       }
@@ -571,12 +1030,10 @@ jobs:
                   if (query == null || query.trim().isEmpty()) return "[]";
                   String effectiveMode = "auto".equals(mode) ? (queryRequestsMix(query) ? "any" : "normal") : mode;
                   List<JSONObject> list = searchInnerTubeList(query.trim(), effectiveMode);
-                  if (!list.isEmpty()) {
-                      JSONArray out = new JSONArray();
-                      for (int i = 0; i < Math.min(list.size(), 40); i++) out.put(list.get(i));
-                      return out.toString();
-                  }
-                  return searchNewPipeFallback(query.trim());
+                  if (list.isEmpty()) list = searchNewPipeList(query.trim());
+                  JSONArray out = new JSONArray();
+                  for (int i = 0; i < Math.min(list.size(), 40); i++) out.put(list.get(i));
+                  return out.toString();
               }
               private static List<JSONObject> searchInnerTubeList(String query, String effectiveMode) {
                   List<JSONObject> result = new ArrayList<>();
@@ -585,7 +1042,7 @@ jobs:
                       JSONObject context = new JSONObject();
                       JSONObject clientObj = new JSONObject();
                       clientObj.put("hl", "es"); clientObj.put("gl", "PA");
-                      clientObj.put("clientName", "WEB"); clientObj.put("clientVersion", "2.20241010.01.00");
+                      clientObj.put("clientName", "WEB"); clientObj.put("clientVersion", "2.20260101.00.00");
                       context.put("client", clientObj); payload.put("context", context); payload.put("query", query);
                       RequestBody body = RequestBody.create(payload.toString(), MediaType.parse("application/json; charset=utf-8"));
                       Request req = new Request.Builder().url("https://www.youtube.com/youtubei/v1/search?prettyPrint=false")
@@ -607,6 +1064,24 @@ jobs:
                       }
                   } catch (Exception ignored) {}
                   return result;
+              }
+              private static List<JSONObject> searchNewPipeList(String query) {
+                  List<JSONObject> out = new ArrayList<>();
+                  try {
+                      ensureInit();
+                      SearchExtractor extractor = ServiceList.YouTube.getSearchExtractor(query, Collections.singletonList("videos"), "");
+                      extractor.fetchPage();
+                      for (InfoItem item : extractor.getInitialPage().getItems()) {
+                          if (!(item instanceof StreamInfoItem)) continue;
+                          StreamInfoItem s = (StreamInfoItem) item;
+                          if (s.getDuration() <= 0) continue;
+                          JSONObject o = new JSONObject();
+                          o.put("title", s.getName()); o.put("artist", s.getUploaderName() != null ? s.getUploaderName() : "YouTube");
+                          o.put("url", s.getUrl()); o.put("thumb", getThumbnailUrl(s.getUrl())); o.put("duration", s.getDuration()); o.put("views", s.getViewCount());
+                          out.add(o); if (out.size() >= 25) break;
+                      }
+                  } catch (Exception ignored) {}
+                  return out;
               }
               private static long parseDurationSec(String text) {
                   if (text == null || text.isEmpty()) return 200;
@@ -664,50 +1139,37 @@ jobs:
                       for (int i = 0; i < arr.length(); i++) extractVideoRenderers(arr.opt(i), out);
                   }
               }
-              private static String searchNewPipeFallback(String query) {
-                  try {
-                      ensureInit();
-                      SearchExtractor extractor = ServiceList.YouTube.getSearchExtractor(query, Collections.singletonList("videos"), "");
-                      extractor.fetchPage();
-                      JSONArray arr = new JSONArray();
-                      for (InfoItem item : extractor.getInitialPage().getItems()) {
-                          if (!(item instanceof StreamInfoItem)) continue;
-                          StreamInfoItem s = (StreamInfoItem) item;
-                          if (s.getDuration() <= 0) continue;
-                          JSONObject o = new JSONObject();
-                          o.put("title", s.getName()); o.put("artist", s.getUploaderName() != null ? s.getUploaderName() : "YouTube");
-                          o.put("url", s.getUrl()); o.put("thumb", getThumbnailUrl(s.getUrl())); o.put("duration", s.getDuration()); o.put("views", s.getViewCount());
-                          arr.put(o); if (arr.length() >= 25) break;
-                      }
-                      return arr.toString();
-                  } catch (Exception e) { return "[]"; }
-              }
-              public static String resolveDirectAudioUrl(String youtubeWatchUrl, boolean forceNewPipe) {
+
+              // Audio directo: NewPipeExtractor primero (100% compatible con MediaPlayer) + InnerTube respaldo
+              public static String resolveDirectAudioUrl(String youtubeWatchUrl, boolean useInnerTubeFallback) {
+                  if (!useInnerTubeFallback) {
+                      try {
+                          ensureInit();
+                          StreamExtractor extractor = ServiceList.YouTube.getStreamExtractor(youtubeWatchUrl);
+                          extractor.fetchPage();
+                          List<AudioStream> audioStreams = extractor.getAudioStreams();
+                          if (audioStreams != null && !audioStreams.isEmpty()) {
+                              AudioStream bestM4a = null, bestAny = null;
+                              for (AudioStream as : audioStreams) {
+                                  if (as.getContent() == null || as.getContent().isEmpty()) continue;
+                                  if (bestAny == null || as.getAverageBitrate() > bestAny.getAverageBitrate()) bestAny = as;
+                                  String fmt = as.getFormat() != null ? as.getFormat().getName().toLowerCase() : "";
+                                  if (fmt.contains("m4a") || fmt.contains("mp4")) {
+                                      if (bestM4a == null || (as.getAverageBitrate() <= 160 && as.getAverageBitrate() > bestM4a.getAverageBitrate())) bestM4a = as;
+                                  }
+                              }
+                              AudioStream chosen = (bestM4a != null) ? bestM4a : bestAny;
+                              if (chosen != null) return chosen.getContent();
+                          }
+                      } catch (Exception ignored) {}
+                  }
                   String vid = extractVideoId(youtubeWatchUrl);
-                  if (!forceNewPipe && !vid.isEmpty()) {
+                  if (!vid.isEmpty()) {
                       String fastUrl = resolveInnerTubeAudio(vid, "ANDROID_VR", "1.56.21", "com.google.android.apps.youtube.vr.oculus/1.56.21 (Linux; U; Android 12; en_US; Quest 3) gzip");
                       if (fastUrl != null && !fastUrl.isEmpty()) return fastUrl;
-                      fastUrl = resolveInnerTubeAudio(vid, "IOS", "19.29.1", "com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X;)");
-                      if (fastUrl != null && !fastUrl.isEmpty()) return fastUrl;
+                      return resolveInnerTubeAudio(vid, "IOS", "19.29.1", "com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X;)");
                   }
-                  try {
-                      ensureInit();
-                      StreamExtractor extractor = ServiceList.YouTube.getStreamExtractor(youtubeWatchUrl);
-                      extractor.fetchPage();
-                      List<AudioStream> audioStreams = extractor.getAudioStreams();
-                      if (audioStreams == null || audioStreams.isEmpty()) return null;
-                      AudioStream bestM4a = null, bestAny = null;
-                      for (AudioStream as : audioStreams) {
-                          if (as.getContent() == null || as.getContent().isEmpty()) continue;
-                          if (bestAny == null || as.getAverageBitrate() > bestAny.getAverageBitrate()) bestAny = as;
-                          String fmt = as.getFormat() != null ? as.getFormat().getName().toLowerCase() : "";
-                          if (fmt.contains("m4a") || fmt.contains("mp4")) {
-                              if (bestM4a == null || (as.getAverageBitrate() <= 160 && as.getAverageBitrate() > bestM4a.getAverageBitrate())) bestM4a = as;
-                          }
-                      }
-                      AudioStream chosen = (bestM4a != null) ? bestM4a : bestAny;
-                      return chosen != null ? chosen.getContent() : null;
-                  } catch (Exception e) { return null; }
+                  return null;
               }
               private static String resolveInnerTubeAudio(String videoId, String clientName, String clientVersion, String userAgent) {
                   try {
@@ -956,7 +1418,7 @@ jobs:
           }
           EOF
 
-          # KeilerMusicService.java
+          # KeilerMusicService.java (MediaPlayer limpio sin cabecera conflictiva + estado visible)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/KeilerMusicService.java
           package com.keiler.autoplayer;
 
@@ -990,10 +1452,8 @@ jobs:
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.util.ArrayList;
-          import java.util.HashMap;
           import java.util.List;
           import java.util.Locale;
-          import java.util.Map;
           import java.util.Random;
           import java.util.concurrent.ExecutorService;
           import java.util.concurrent.Executors;
@@ -1024,7 +1484,7 @@ jobs:
               private boolean isPlaying = false, isPreloading = false;
               private TrackRepository.Track currentTrack = null;
               private Bitmap currentArt = null;
-              private String preloadedTrackId = "", preloadedAudioUrl = "";
+              private String preloadedTrackId = "", preloadedAudioUrl = "", statusText = "LISTO PARA ANDROID AUTO";
               private long preloadedTimeMs = 0;
 
               public static KeilerMusicService getInstance() { return instance; }
@@ -1063,7 +1523,7 @@ jobs:
                   instance = this;
                   audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                   createNotificationChannel();
-                  mediaSession = new MediaSessionCompat(this, "KeilerAutoV5Session");
+                  mediaSession = new MediaSessionCompat(this, "KeilerAutoV51Session");
                   mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS | MediaSessionCompat.FLAG_HANDLES_QUEUE_COMMANDS);
                   mediaSession.setCallback(new MediaSessionCompat.Callback() {
                       @Override public void onPlay() { if (AccessManager.isAccessGranted(KeilerMusicService.this)) resumeOrPlayCurrent(); }
@@ -1266,13 +1726,13 @@ jobs:
               public void resumeOrPlayCurrent() {
                   if (!AccessManager.isAccessGranted(this)) return;
                   requestAudioFocus();
-                  if (mediaPlayer != null && !isPlaying) { try { mediaPlayer.start(); isPlaying = true; updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); showForegroundNotification(); return; } catch (Exception ignored) {} }
+                  if (mediaPlayer != null && !isPlaying) { try { mediaPlayer.start(); isPlaying = true; statusText = "SONANDO"; updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); showForegroundNotification(); return; } catch (Exception ignored) {} }
                   if (activeQueue.isEmpty()) activeQueue = TrackRepository.getAllActiveTracks(this);
                   if (!activeQueue.isEmpty()) { if (currentIndex >= activeQueue.size()) currentIndex = 0; startTrackAsync(activeQueue.get(currentIndex), false); }
               }
               public void pausePlayback() {
                   if (mediaPlayer != null && mediaPlayer.isPlaying()) mediaPlayer.pause();
-                  isPlaying = false; updatePlaybackState(PlaybackStateCompat.STATE_PAUSED); showForegroundNotification();
+                  isPlaying = false; statusText = "EN PAUSA"; updatePlaybackState(PlaybackStateCompat.STATE_PAUSED); showForegroundNotification();
               }
               public void playNext() {
                   if (!AccessManager.isAccessGranted(this)) return;
@@ -1290,7 +1750,7 @@ jobs:
                   if (currentIndex + 1 < activeQueue.size()) { currentIndex++; startTrackAsync(activeQueue.get(currentIndex), false); }
                   else if (currentTrack != null && !"local".equals(currentTrack.sourceType)) {
                       final TrackRepository.Track seed = currentTrack;
-                      executor.execute(() -> { refillSmartQueue(seed); if (currentIndex + 1 < activeQueue.size()) { currentIndex++; startTrackAsync(activeQueue.get(currentIndex), false); } });
+                      executor.execute(() -> { refillSmartQueue(seed); if (currentIndex + 1 < activeQueue.size()) { currentIndex++; startTrackAsync(activeQueue.get(currentIndex)); } });
                   } else if (!activeQueue.isEmpty()) { currentIndex = 0; startTrackAsync(activeQueue.get(0), false); }
               }
               public void playPrevious() {
@@ -1343,8 +1803,9 @@ jobs:
                       audioManager.requestAudioFocus(focusRequest);
                   } else audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
               }
-              private void startTrackAsync(TrackRepository.Track track, boolean forceNewPipe) {
+              private void startTrackAsync(TrackRepository.Track track, boolean useFallback) {
                   currentTrack = track; currentArt = null; stallCount = 0; lastWatchdogPos = -1;
+                  statusText = useFallback ? "REINTENTANDO AUDIO..." : "CARGANDO AUDIO...";
                   TrackRepository.updateTasteFromTrack(this, track); TrackRepository.recordPlayedHistory(this, track);
                   updateMetadata(track, null, -1); updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
                   mediaSession.setActive(true); showForegroundNotification();
@@ -1360,9 +1821,13 @@ jobs:
                           requestAudioFocus();
                           String playableSource = track.url;
                           if ("youtube".equals(track.sourceType)) {
-                              playableSource = (!forceNewPipe && track.id.equals(preloadedTrackId) && (System.currentTimeMillis() - preloadedTimeMs) < 1200000)
-                                  ? preloadedAudioUrl : YouTubeAudioHelper.resolveDirectAudioUrl(track.url, forceNewPipe);
-                              if (playableSource == null || playableSource.isEmpty()) { updatePlaybackState(PlaybackStateCompat.STATE_ERROR); return; }
+                              playableSource = (!useFallback && track.id.equals(preloadedTrackId) && (System.currentTimeMillis() - preloadedTimeMs) < 1200000)
+                                  ? preloadedAudioUrl : YouTubeAudioHelper.resolveDirectAudioUrl(track.url, useFallback);
+                              if (playableSource == null || playableSource.isEmpty()) {
+                                  statusText = "NO SE PUDO EXTRAER AUDIO";
+                                  updatePlaybackState(PlaybackStateCompat.STATE_ERROR);
+                                  return;
+                              }
                           }
                           final String finalUrl = playableSource;
                           if (mediaPlayer != null) { try { mediaPlayer.reset(); mediaPlayer.release(); } catch (Exception ignored) {} }
@@ -1370,31 +1835,29 @@ jobs:
                           mediaPlayer.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
                           mediaPlayer.setAudioAttributes(new AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).setUsage(AudioAttributes.USAGE_MEDIA).build());
                           if ("local".equals(track.sourceType)) mediaPlayer.setDataSource(getApplicationContext(), Uri.parse(finalUrl));
-                          else {
-                              Map<String, String> headers = new HashMap<>();
-                              headers.put("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
-                              mediaPlayer.setDataSource(getApplicationContext(), Uri.parse(finalUrl), headers);
-                          }
+                          else mediaPlayer.setDataSource(finalUrl);
                           mediaPlayer.setOnPreparedListener(mp -> {
                               mp.setVolume(0.1f, 0.1f); int dur = mp.getDuration();
                               if (dur > 600000) { int savedPos = TrackRepository.getLongMixPosition(KeilerMusicService.this, track.id); if (savedPos > 10000 && savedPos < dur - 15000) mp.seekTo(savedPos); }
-                              mp.start(); isPlaying = true; applyEqualizerPreset(); fadeInPlayer(mp);
+                              mp.start(); isPlaying = true;
+                              statusText = "salteado".equals(TrackRepository.getAutoMode(KeilerMusicService.this)) ? "SONANDO • MIX SALTEADO" : "SONANDO • MISMO GÉNERO";
+                              applyEqualizerPreset(); fadeInPlayer(mp);
                               updateMetadata(track, currentArt, dur); updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); showForegroundNotification();
                           });
                           mediaPlayer.setOnInfoListener((mp, what, extra) -> {
-                              if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
-                              else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                              if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) { statusText = "ALMACENANDO BÚFER..."; updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING); }
+                              else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) { statusText = "SONANDO"; updatePlaybackState(PlaybackStateCompat.STATE_PLAYING); }
                               return false;
                           });
                           mediaPlayer.setOnCompletionListener(mp -> playNext());
                           mediaPlayer.setOnErrorListener((mp, what, extra) -> {
-                              if (!forceNewPipe && "youtube".equals(track.sourceType)) { startTrackAsync(track, true); return true; }
-                              isPlaying = false; updatePlaybackState(PlaybackStateCompat.STATE_ERROR); return true;
+                              if (!useFallback && "youtube".equals(track.sourceType)) { startTrackAsync(track, true); return true; }
+                              isPlaying = false; statusText = "ERROR DE AUDIO — TOCA SIGUIENTE"; updatePlaybackState(PlaybackStateCompat.STATE_ERROR); return true;
                           });
                           mediaPlayer.prepareAsync();
                       } catch (Exception e) {
-                          if (!forceNewPipe && "youtube".equals(track.sourceType)) { startTrackAsync(track, true); return; }
-                          isPlaying = false; updatePlaybackState(PlaybackStateCompat.STATE_ERROR);
+                          if (!useFallback && "youtube".equals(track.sourceType)) { startTrackAsync(track, true); return; }
+                          isPlaying = false; statusText = "ERROR DE RED"; updatePlaybackState(PlaybackStateCompat.STATE_ERROR);
                       }
                   });
               }
@@ -1432,9 +1895,11 @@ jobs:
               public String getCurrentStatusJson() {
                   String cid = currentTrack != null ? currentTrack.id : "";
                   String cTitle = currentTrack != null ? currentTrack.title.replace("\"", "'") : "";
+                  String sText = statusText != null ? statusText.replace("\"", "'") : "";
                   boolean fav = currentTrack != null && TrackRepository.isFavorite(this, cid);
                   return "{\"playing\":" + isPlaying + ",\"currentId\":\"" + cid + "\",\"title\":\"" + cTitle
-                      + "\",\"fav\":" + fav + ",\"mode\":\"" + TrackRepository.getAutoMode(this) + "\",\"repeat\":" + TrackRepository.isRepeatOne(this) + ",\"eq\":\"" + TrackRepository.getEqPreset(this) + "\"}";
+                      + "\",\"statusText\":\"" + sText + "\",\"fav\":" + fav + ",\"mode\":\"" + TrackRepository.getAutoMode(this)
+                      + "\",\"repeat\":" + TrackRepository.isRepeatOne(this) + ",\"eq\":\"" + TrackRepository.getEqPreset(this) + "\"}";
               }
               private void showForegroundNotification() {
                   String title = currentTrack != null ? currentTrack.title : "Keiler Auto Music";
@@ -1452,7 +1917,7 @@ jobs:
               private void createNotificationChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Keiler Audio v5", NotificationManager.IMPORTANCE_LOW));
+                      if (nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Keiler Audio v5.1", NotificationManager.IMPORTANCE_LOW));
                   }
               }
               @Override public void onDestroy() {
@@ -1467,7 +1932,7 @@ jobs:
           }
           EOF
 
-          # MainActivity.java (Con puente de Branding + Mensajes del Administrador)
+          # MainActivity.java
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/MainActivity.java
           package com.keiler.autoplayer;
 
@@ -1511,6 +1976,7 @@ jobs:
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
                   webView.setWebViewClient(new WebViewClient());
                   webView.addJavascriptInterface(new AutoBridge(), "AndroidAutoBridge");
                   webView.loadUrl("file:///android_asset/index.html");
@@ -1544,15 +2010,6 @@ jobs:
               }
 
               public class AutoBridge {
-                  @JavascriptInterface
-                  public void loadAppConfig() {
-                      authExecutor.execute(() -> {
-                          String cfg = AccessManager.fetchAppConfigJson(MainActivity.this);
-                          String b64 = toBase64(cfg);
-                          runOnUiThread(() -> webView.evaluateJavascript("window.onAppConfigB64('" + b64 + "')", null));
-                      });
-                  }
-
                   @JavascriptInterface
                   public void checkSavedAccess() {
                       authExecutor.execute(() -> {
@@ -1590,7 +2047,8 @@ jobs:
                   public void getSuggestions(String query) {
                       final int mySeq = suggestSeq.incrementAndGet();
                       suggestExecutor.execute(() -> {
-                          String jsonResult = YouTubeAudioHelper.getSuggestionsJson(query);
+                          String jsonResult = "[]";
+                          try { jsonResult = YouTubeAudioHelper.getSuggestionsJson(query); } catch (Exception ignored) {}
                           if (mySeq != suggestSeq.get()) return;
                           String b64 = toBase64(jsonResult);
                           runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSuggestionsB64('" + b64 + "')", null));
@@ -1600,7 +2058,8 @@ jobs:
                   @JavascriptInterface
                   public void searchYouTube(String query, String mode, boolean append) {
                       searchExecutor.execute(() -> {
-                          String jsonResult = YouTubeAudioHelper.searchYouTubeJson(query, mode == null ? "auto" : mode);
+                          String jsonResult = "[]";
+                          try { jsonResult = YouTubeAudioHelper.searchYouTubeJson(query, mode == null ? "auto" : mode); } catch (Exception ignored) {}
                           String b64 = toBase64(jsonResult);
                           runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSearchResultsB64('" + b64 + "'," + append + ")", null));
                       });
@@ -1609,7 +2068,8 @@ jobs:
                   @JavascriptInterface
                   public void loadCategory(String category, String mode, boolean append) {
                       searchExecutor.execute(() -> {
-                          String jsonResult = YouTubeAudioHelper.searchMultiQueriesJson(TrackRepository.getRotatingQueries(category), mode == null ? "normal" : mode, true);
+                          String jsonResult = "[]";
+                          try { jsonResult = YouTubeAudioHelper.searchMultiQueriesJson(TrackRepository.getRotatingQueries(category), mode == null ? "normal" : mode, true); } catch (Exception ignored) {}
                           String b64 = toBase64(jsonResult);
                           runOnUiThread(() -> webView.evaluateJavascript("window.onYouTubeSearchResultsB64('" + b64 + "'," + append + ")", null));
                       });
@@ -1660,7 +2120,7 @@ jobs:
                   @JavascriptInterface public void prev() { if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().playPrevious(); }
                   @JavascriptInterface public String getStatus() {
                       if (KeilerMusicService.getInstance() != null) return KeilerMusicService.getInstance().getCurrentStatusJson();
-                      return "{\"playing\":false,\"currentId\":\"\",\"title\":\"\",\"fav\":false,\"mode\":\"same\",\"repeat\":false,\"eq\":\"auto\"}";
+                      return "{\"playing\":false,\"currentId\":\"\",\"title\":\"\",\"statusText\":\"LISTO\",\"fav\":false,\"mode\":\"same\",\"repeat\":false,\"eq\":\"auto\"}";
                   }
 
                   private String tracksToJson(List<TrackRepository.Track> list) {
@@ -1697,5 +2157,5 @@ jobs:
       - name: Upload Android Auto APK
         uses: actions/upload-artifact@v4
         with:
-          name: Keiler-Android-Auto-v5.0-BrandAdmin
+          name: Keiler-Android-Auto-v5.1-AllInOne
           path: app/build/outputs/apk/debug/app-debug.apk
