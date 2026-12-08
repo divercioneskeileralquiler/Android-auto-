@@ -19,8 +19,8 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Generate Android Auto Project with NewPipeExtractor & Local Switch
         run: |
@@ -291,7 +291,6 @@ jobs:
           import org.schabi.newpipe.extractor.stream.StreamExtractor;
           import org.schabi.newpipe.extractor.stream.StreamInfoItem;
           import java.util.Collections;
-          import java.util.Comparator;
           import java.util.List;
 
           public class YouTubeAudioHelper {
@@ -319,7 +318,7 @@ jobs:
                       for (InfoItem item : items) {
                           if (item instanceof StreamInfoItem) {
                               StreamInfoItem s = (StreamInfoItem) item;
-                              if (s.getDuration() <= 0) continue; // Ignorar directos sin duración
+                              if (s.getDuration() <= 0) continue;
                               JSONObject o = new JSONObject();
                               o.put("title", s.getName());
                               o.put("artist", s.getUploaderName() != null ? s.getUploaderName() : "YouTube");
@@ -345,7 +344,6 @@ jobs:
                       List<AudioStream> audioStreams = extractor.getAudioStreams();
                       if (audioStreams == null || audioStreams.isEmpty()) return null;
 
-                      // Priorizar formato M4A/AAC (compatible nativo 100% con Android MediaPlayer)
                       AudioStream bestM4a = null;
                       AudioStream bestAny = null;
                       for (AudioStream as : audioStreams) {
@@ -394,7 +392,7 @@ jobs:
                   public String id;
                   public String title;
                   public String artist;
-                  public String sourceType; // "youtube" o "local"
+                  public String sourceType;
                   public String url;
 
                   public Track(String id, String title, String artist, String sourceType, String url) {
@@ -607,7 +605,6 @@ jobs:
                   List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
 
                   if (ROOT_ID.equals(parentId)) {
-                      // Carpeta 1: YouTube Sin Anuncios
                       MediaDescriptionCompat ytFolder = new MediaDescriptionCompat.Builder()
                           .setMediaId(FOLDER_YT)
                           .setTitle("YouTube Sin Anuncios")
@@ -615,7 +612,6 @@ jobs:
                           .build();
                       items.add(new MediaBrowserCompat.MediaItem(ytFolder, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE));
 
-                      // Carpeta 2: Música Local (Solo visible si el usuario activó el interruptor)
                       if (TrackRepository.isLocalMusicEnabled(this)) {
                           MediaDescriptionCompat localFolder = new MediaDescriptionCompat.Builder()
                               .setMediaId(FOLDER_LOCAL)
