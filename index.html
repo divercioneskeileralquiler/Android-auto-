@@ -3,14 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Keiler Auto Music v4.3</title>
+  <title>Keiler Auto Music v5.0</title>
   <style>
     :root { --bg: #080c14; --card: #111827; --accent: #00e5ff; --gold: #ffb300; --yt: #ff1744; --text: #f8fafc; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 130px; }
 
+    /* Banner de mensaje del Administrador */
+    #adminBanner {
+      display: none; background: linear-gradient(90deg, rgba(0,229,255,0.2), rgba(255,179,0,0.2));
+      border: 1px solid rgba(0,229,255,0.45); border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 12px; font-size: 0.82rem; color: #f8fafc; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    #adminBanner button { background: rgba(255,255,255,0.12); color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; cursor: pointer; }
+
     #authOverlay { position: fixed; inset: 0; background: #060911; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .auth-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid rgba(0,229,255,0.28); border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .auth-logo { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; margin-bottom: 10px; display: none; border: 2px solid var(--accent); }
     .auth-card h2 { font-size: 1.25rem; margin-bottom: 6px; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .auth-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
     .auth-card input { width: 100%; background: #0b1120; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 0.92rem; margin-bottom: 10px; outline: none; }
@@ -18,9 +27,11 @@
     #authMsg { margin-top: 12px; font-size: 0.8rem; color: #f87171; min-height: 20px; }
 
     header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    header h1 { font-size: 1.1rem; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .hdr-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; display: none; border: 1px solid rgba(0,229,255,0.4); flex-shrink: 0; }
+    header h1 { font-size: 1.05rem; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     header p { font-size: 0.68rem; color: var(--muted); }
-    .hdr-right { display: flex; align-items: center; gap: 6px; }
+    .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .pill { font-size: 0.64rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
     .btn-out { background: rgba(239,68,68,0.16); color: #f87171; border: none; border-radius: 8px; padding: 5px 8px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
 
@@ -89,7 +100,8 @@
 
   <div id="authOverlay">
     <div class="auth-card">
-      <h2>KEILER AUTO MUSIC</h2>
+      <img id="authLogo" class="auth-logo" alt="Logo" />
+      <h2 id="authTitle">KEILER AUTO MUSIC</h2>
       <p>Ingresa tu usuario asignado para activar la app y Android Auto</p>
       <input type="text" id="loginUser" placeholder="Usuario (ej. esposa)" autocomplete="off" />
       <input type="password" id="loginPin" placeholder="Clave / PIN" />
@@ -98,13 +110,21 @@
     </div>
   </div>
 
+  <div id="adminBanner">
+    <span id="adminBannerText"></span>
+    <button onclick="document.getElementById('adminBanner').style.display='none'">✕</button>
+  </div>
+
   <header>
-    <div>
-      <h1>KEILER AUTO MUSIC</h1>
-      <p id="userBadge">v4.3 • Listas Ilimitadas</p>
+    <div class="brand-left">
+      <img id="hdrLogo" class="hdr-logo" alt="Logo" />
+      <div>
+        <h1 id="hdrTitle">KEILER AUTO MUSIC</h1>
+        <p id="userBadge">v5.0 • Acceso verificado</p>
+      </div>
     </div>
     <div class="hdr-right">
-      <div class="pill">v4.3</div>
+      <div class="pill">v5.0</div>
       <button class="btn-out" onclick="doLogout()">Salir</button>
     </div>
   </header>
@@ -190,6 +210,30 @@
     }
     function escapeHtml(str) { return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
     function isFavId(id) { return favTracks.some(f => f.id === id); }
+
+    // Aplicar Nombre, Logo y Mensaje del Administrador en vivo
+    window.onAppConfigB64 = function(b64) {
+      try {
+        const cfg = JSON.parse(decodeB64Utf8(b64) || "{}");
+        if (cfg.appName) {
+          document.getElementById("hdrTitle").textContent = cfg.appName;
+          document.getElementById("authTitle").textContent = cfg.appName;
+          document.title = cfg.appName;
+        }
+        if (cfg.appLogo) {
+          const hl = document.getElementById("hdrLogo");
+          const al = document.getElementById("authLogo");
+          hl.src = cfg.appLogo; hl.style.display = "block";
+          al.src = cfg.appLogo; al.style.display = "inline-block";
+        }
+        if (cfg.announcementActive && cfg.announcement) {
+          document.getElementById("adminBannerText").textContent = "📢 " + cfg.announcement;
+          document.getElementById("adminBanner").style.display = "flex";
+        } else {
+          document.getElementById("adminBanner").style.display = "none";
+        }
+      } catch (e) {}
+    };
 
     function doLogin() {
       const u = document.getElementById("loginUser").value.trim();
@@ -280,7 +324,6 @@
       switchTab("results");
       if (hasBridge()) window.AndroidAutoBridge.loadCategory(cat, mode, !!append);
     }
-
     function doSearchYT(mode, append) {
       const q = document.getElementById("ytQuery").value.trim(); if (!q) return;
       lastCategory = "";
@@ -289,7 +332,6 @@
       switchTab("results");
       if (hasBridge()) window.AndroidAutoBridge.searchYouTube(q, mode || "auto", !!append);
     }
-
     window.onYouTubeSearchResultsB64 = function(b64, append) {
       searching = false;
       try {
@@ -297,13 +339,10 @@
         if (append) {
           const seen = new Set(ytResults.map(x => x.url));
           incoming.forEach(item => { if (!seen.has(item.url)) ytResults.push(item); });
-        } else {
-          ytResults = incoming;
-        }
+        } else { ytResults = incoming; }
       } catch (e) { if (!append) ytResults = []; }
       if (activeTab === "results") renderList();
     };
-
     function addAndPlay(item) {
       const newTrack = { id: "yt_" + Date.now(), title: item.title, artist: item.artist, sourceType: "youtube", url: item.url, thumb: item.thumb || "" };
       ytSaved.unshift(newTrack);
@@ -349,11 +388,8 @@
           div.querySelector(".btn-add").onclick = () => addAndPlay(r); box.appendChild(div);
         });
         if (lastCategory) {
-          const more = document.createElement("button");
-          more.className = "btn-more";
-          more.textContent = "+ Cargar más canciones diferentes";
-          more.onclick = () => loadCat(lastCategory, lastCategoryMode, true);
-          box.appendChild(more);
+          const more = document.createElement("button"); more.className = "btn-more"; more.textContent = "+ Cargar más canciones diferentes";
+          more.onclick = () => loadCat(lastCategory, lastCategoryMode, true); box.appendChild(more);
         }
         return;
       }
@@ -410,8 +446,12 @@
     }
     document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) hideSuggestions(); });
 
-    if (hasBridge()) window.AndroidAutoBridge.checkSavedAccess();
-    else document.getElementById("authOverlay").style.display = "none";
+    if (hasBridge()) {
+      window.AndroidAutoBridge.loadAppConfig();
+      window.AndroidAutoBridge.checkSavedAccess();
+    } else {
+      document.getElementById("authOverlay").style.display = "none";
+    }
     setInterval(pollStatus, 2000);
   </script>
 </body>
