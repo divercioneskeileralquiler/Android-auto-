@@ -1418,7 +1418,7 @@ jobs:
           }
           EOF
 
-          # KeilerMusicService.java (MediaPlayer limpio sin cabecera conflictiva + estado visible)
+          # KeilerMusicService.java (Corregido: startTrackAsync con 2 argumentos en playNext)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/KeilerMusicService.java
           package com.keiler.autoplayer;
 
@@ -1750,7 +1750,7 @@ jobs:
                   if (currentIndex + 1 < activeQueue.size()) { currentIndex++; startTrackAsync(activeQueue.get(currentIndex), false); }
                   else if (currentTrack != null && !"local".equals(currentTrack.sourceType)) {
                       final TrackRepository.Track seed = currentTrack;
-                      executor.execute(() -> { refillSmartQueue(seed); if (currentIndex + 1 < activeQueue.size()) { currentIndex++; startTrackAsync(activeQueue.get(currentIndex)); } });
+                      executor.execute(() -> { refillSmartQueue(seed); if (currentIndex + 1 < activeQueue.size()) { currentIndex++; startTrackAsync(activeQueue.get(currentIndex), false); } });
                   } else if (!activeQueue.isEmpty()) { currentIndex = 0; startTrackAsync(activeQueue.get(0), false); }
               }
               public void playPrevious() {
