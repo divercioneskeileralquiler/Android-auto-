@@ -3,245 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Keiler Auto Music</title>
+  <title>Keiler Auto Music Pro</title>
   <style>
     :root {
       --bg: #080c14;
       --card: #111827;
-      --card2: #1a2336;
       --accent: #00e5ff;
       --yt: #ff1744;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      padding-bottom: 120px;
-    }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 125px; }
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     header h1 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       background: linear-gradient(90deg, var(--accent), #fff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    header p { font-size: 0.74rem; color: var(--muted); }
+    header p { font-size: 0.72rem; color: var(--muted); }
     .pill {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(0,229,255,0.14);
-      color: var(--accent);
-      border: 1px solid rgba(0,229,255,0.3);
+      font-size: 0.68rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.3);
     }
-
     .switch-card {
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
     }
-    .switch-info h3 { font-size: 0.95rem; margin-bottom: 3px; }
-    .switch-info span { font-size: 0.76rem; color: var(--muted); }
-    .toggle {
-      position: relative;
-      width: 52px;
-      height: 28px;
-      flex-shrink: 0;
-    }
+    .switch-info h3 { font-size: 0.9rem; margin-bottom: 2px; }
+    .switch-info span { font-size: 0.73rem; color: var(--muted); }
+    .toggle { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
     .toggle input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background: #334155;
-      border-radius: 999px;
-      transition: 0.25s;
-    }
-    .slider:before {
-      content: "";
-      position: absolute;
-      height: 22px; width: 22px;
-      left: 3px; bottom: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: 0.25s;
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #334155; border-radius: 999px; transition: 0.25s; }
+    .slider:before { content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
     input:checked + .slider { background: var(--accent); }
-    input:checked + .slider:before { transform: translateX(24px); background: #041019; }
+    input:checked + .slider:before { transform: translateX(22px); background: #041019; }
 
-    /* Buscador + Sugerencias desplegables */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 14px;
-    }
-    .search-box {
-      display: flex;
-      gap: 8px;
-    }
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-box { display: flex; gap: 8px; }
     .search-box input {
-      flex: 1;
-      background: var(--card);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: #fff;
-      font-size: 0.92rem;
-      outline: none;
+      flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 0.9rem; outline: none;
     }
-    .search-box input:focus {
-      border-color: var(--accent);
-    }
+    .search-box input:focus { border-color: var(--accent); }
     .search-box button {
-      background: var(--yt);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
+      background: var(--yt); color: #fff; border: none; border-radius: 12px;
+      padding: 0 15px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
     .suggestions-box {
-      position: absolute;
-      top: 52px;
-      left: 0;
-      right: 0;
-      background: #141d2e;
-      border: 1px solid rgba(0,229,255,0.35);
-      border-radius: 14px;
-      overflow: hidden;
-      z-index: 99;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
-      display: none;
+      position: absolute; top: 48px; left: 0; right: 0; background: #141d2e;
+      border: 1px solid rgba(0,229,255,0.4); border-radius: 14px; overflow: hidden;
+      z-index: 99; box-shadow: 0 14px 30px rgba(0,0,0,0.65); display: none;
     }
     .suggestions-box.show { display: block; }
     .sug-item {
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      color: #e2e8f0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
+      padding: 11px 14px; font-size: 0.86rem; color: #e2e8f0;
+      border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; cursor: pointer;
     }
     .sug-item:last-child { border-bottom: none; }
-    .sug-item:active { background: rgba(0,229,255,0.18); }
-    .sug-icon { color: var(--accent); font-size: 0.85rem; }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .chip {
+      white-space: nowrap; background: #162033; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
+
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
     .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: var(--card);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
+      padding: 9px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+      background: var(--card); color: var(--muted); font-weight: 700; font-size: 0.72rem; cursor: pointer;
     }
-    .tab-btn.active {
-      background: rgba(0,229,255,0.16);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
+    .tab-btn.active { background: rgba(0,229,255,0.16); color: var(--accent); border-color: var(--accent); }
 
     .list { display: flex; flex-direction: column; gap: 9px; }
     .item {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid rgba(255,255,255,0.06);
+      background: var(--card); border-radius: 14px; padding: 10px 12px;
+      display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.06);
     }
-    .item.playing {
-      border-color: var(--accent);
-      box-shadow: 0 0 16px rgba(0,229,255,0.16);
+    .item.playing { border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,255,0.16); }
+    .thumb {
+      width: 48px; height: 48px; border-radius: 10px; object-fit: cover;
+      background: #1e293b; flex-shrink: 0;
     }
-    .item-meta { flex: 1; padding-right: 10px; overflow: hidden; }
-    .item-title { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .item-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
-    .item-actions { display: flex; gap: 7px; }
-    .btn-sm {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+    .item-meta { flex: 1; overflow: hidden; }
+    .item-title { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .item-actions { display: flex; gap: 6px; }
+    .btn-sm { border: none; border-radius: 9px; padding: 8px 10px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .btn-add { background: var(--accent); color: #041019; }
     .btn-play { background: rgba(0,229,255,0.16); color: var(--accent); }
-    .btn-del { background: rgba(239,68,68,0.16); color: #f87171; }
-
-    .empty-msg {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-      padding: 26px 12px;
-      background: var(--card);
-      border-radius: 14px;
-    }
+    .btn-fav { background: rgba(255,23,68,0.14); color: #ff4081; }
+    .btn-del { background: rgba(239,68,68,0.14); color: #f87171; }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 24px 12px; background: var(--card); border-radius: 14px; }
 
     .player-bar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(12, 18, 30, 0.97);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(0,229,255,0.25);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(12, 18, 30, 0.97);
+      backdrop-filter: blur(12px); border-top: 1px solid rgba(0,229,255,0.25);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .now-box { flex: 1; overflow: hidden; }
-    .now-box small { color: var(--accent); font-size: 0.68rem; font-weight: 800; display: block; }
-    .now-box span { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-    .ctrls { display: flex; gap: 8px; }
-    .c-btn {
-      width: 44px; height: 44px;
-      border-radius: 50%;
-      border: none;
-      background: #1e293b;
-      color: #fff;
-      font-size: 1.05rem;
-      cursor: pointer;
-    }
+    .now-box small { color: var(--accent); font-size: 0.66rem; font-weight: 800; display: block; }
+    .now-box span { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .ctrls { display: flex; gap: 6px; }
+    .c-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #1e293b; color: #fff; font-size: 1rem; cursor: pointer; }
     .c-main { background: var(--accent); color: #041019; font-weight: 800; }
+    .c-on { background: rgba(0,229,255,0.25); color: var(--accent); border: 1px solid var(--accent); }
   </style>
 </head>
 <body>
 
   <header>
     <div>
-      <h1>KEILER AUTO MUSIC</h1>
-      <p>YouTube Sin Anuncios + Música Local</p>
+      <h1>KEILER AUTO MUSIC PRO</h1>
+      <p>Portadas HD • Favoritos • Recomendados</p>
     </div>
-    <div class="pill">ANDROID AUTO</div>
+    <div class="pill">v3.0 AUTO</div>
   </header>
 
   <div class="switch-card">
@@ -264,10 +143,20 @@
     <div class="suggestions-box" id="suggestionsBox"></div>
   </div>
 
+  <div class="chips">
+    <div class="chip" onclick="quickSearch('mix merengue clasico')">Merengue</div>
+    <div class="chip" onclick="quickSearch('salsa clasica exitos')">Salsa</div>
+    <div class="chip" onclick="quickSearch('tipico panameño mix')">Típico</div>
+    <div class="chip" onclick="quickSearch('reggaeton plena panama')">Plena / Urbano</div>
+    <div class="chip" onclick="quickSearch('bachata exitos mix')">Bachata</div>
+  </div>
+
   <div class="tabs">
-    <button class="tab-btn active" id="tabSaved" onclick="switchTab('saved')">Mi Lista Auto (<span id="countYt">0</span>)</button>
-    <button class="tab-btn" id="tabResults" onclick="switchTab('results')">Resultados YT (<span id="countRes">0</span>)</button>
-    <button class="tab-btn" id="tabLocal" onclick="switchTab('local')">Local (<span id="countLoc">0</span>)</button>
+    <button class="tab-btn active" id="tabSaved" onclick="switchTab('saved')">Lista</button>
+    <button class="tab-btn" id="tabFav" onclick="switchTab('fav')">Favs</button>
+    <button class="tab-btn" id="tabRec" onclick="switchTab('rec')">Para ti</button>
+    <button class="tab-btn" id="tabResults" onclick="switchTab('results')">Buscar</button>
+    <button class="tab-btn" id="tabLocal" onclick="switchTab('local')">Local</button>
   </div>
 
   <div class="list" id="mainList"></div>
@@ -278,6 +167,7 @@
       <span id="nowTitle">Elige una canción</span>
     </div>
     <div class="ctrls">
+      <button class="c-btn" id="btnShuffle" onclick="toggleShuffle()">🔀</button>
       <button class="c-btn" onclick="prevTrack()">⏮</button>
       <button class="c-btn c-main" id="btnPlayPause" onclick="togglePlay()">▶</button>
       <button class="c-btn" onclick="nextTrack()">⏭</button>
@@ -287,40 +177,39 @@
   <script>
     let activeTab = "saved";
     let ytSaved = [];
+    let favTracks = [];
+    let recTracks = [];
     let ytResults = [];
     let localTracks = [];
     let currentId = "";
     let isPlaying = false;
+    let isShuffle = false;
     let searching = false;
+    let loadingRecs = false;
     let suggestTimer = null;
 
-    function hasBridge() {
-      return typeof window.AndroidAutoBridge !== "undefined";
-    }
-
+    function hasBridge() { return typeof window.AndroidAutoBridge !== "undefined"; }
     function decodeB64Utf8(b64) {
       const bin = atob(b64);
       const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
       return new TextDecoder("utf-8").decode(bytes);
     }
-
     function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
     }
+    function isFavId(id) { return favTracks.some(f => f.id === id); }
 
     function refreshAll() {
       if (hasBridge()) {
         try {
           ytSaved = JSON.parse(window.AndroidAutoBridge.getYouTubeTracksJson() || "[]");
+          favTracks = JSON.parse(window.AndroidAutoBridge.getFavoritesJson() || "[]");
           const localOn = window.AndroidAutoBridge.isLocalEnabled();
           document.getElementById("localToggle").checked = localOn;
           updateLocalLabel(localOn);
           localTracks = localOn ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
         } catch (e) {}
       }
-      updateCounts();
       renderList();
     }
 
@@ -336,7 +225,6 @@
         window.AndroidAutoBridge.setLocalEnabled(checked);
         setTimeout(() => {
           localTracks = checked ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
-          updateCounts();
           if (activeTab === "local") renderList();
         }, 500);
       }
@@ -345,15 +233,10 @@
     function onQueryTyping() {
       const q = document.getElementById("ytQuery").value.trim();
       clearTimeout(suggestTimer);
-      if (q.length < 2) {
-        hideSuggestions();
-        return;
-      }
+      if (q.length < 2) { hideSuggestions(); return; }
       suggestTimer = setTimeout(() => {
-        if (hasBridge()) {
-          window.AndroidAutoBridge.getSuggestions(q);
-        }
-      }, 220);
+        if (hasBridge()) window.AndroidAutoBridge.getSuggestions(q);
+      }, 200);
     }
 
     window.onYouTubeSuggestionsB64 = function(b64) {
@@ -361,14 +244,13 @@
         const list = JSON.parse(decodeB64Utf8(b64) || "[]");
         const box = document.getElementById("suggestionsBox");
         if (!list.length || document.getElementById("ytQuery").value.trim().length < 2) {
-          hideSuggestions();
-          return;
+          hideSuggestions(); return;
         }
         box.innerHTML = "";
         list.forEach(text => {
           const div = document.createElement("div");
           div.className = "sug-item";
-          div.innerHTML = `<span class="sug-icon">🔍</span><span>${escapeHtml(text)}</span>`;
+          div.innerHTML = `<span>🔍</span><span>${escapeHtml(text)}</span>`;
           div.onclick = () => {
             document.getElementById("ytQuery").value = text;
             hideSuggestions();
@@ -377,13 +259,14 @@
           box.appendChild(div);
         });
         box.classList.add("show");
-      } catch (e) {
-        hideSuggestions();
-      }
+      } catch (e) { hideSuggestions(); }
     };
 
-    function hideSuggestions() {
-      document.getElementById("suggestionsBox").classList.remove("show");
+    function hideSuggestions() { document.getElementById("suggestionsBox").classList.remove("show"); }
+
+    function quickSearch(q) {
+      document.getElementById("ytQuery").value = q;
+      doSearchYT();
     }
 
     function doSearchYT() {
@@ -393,172 +276,164 @@
       document.getElementById("ytQuery").blur();
       searching = true;
       switchTab("results");
-      if (hasBridge()) {
-        window.AndroidAutoBridge.searchYouTube(q);
-      }
+      if (hasBridge()) window.AndroidAutoBridge.searchYouTube(q);
     }
 
     window.onYouTubeSearchResultsB64 = function(b64) {
       searching = false;
-      try {
-        ytResults = JSON.parse(decodeB64Utf8(b64) || "[]");
-      } catch (e) {
-        ytResults = [];
-      }
-      updateCounts();
+      try { ytResults = JSON.parse(decodeB64Utf8(b64) || "[]"); } catch (e) { ytResults = []; }
       if (activeTab === "results") renderList();
     };
 
-    function addYouTubeTrack(idx) {
-      const item = ytResults[idx];
-      if (!item) return;
+    window.onRecommendationsB64 = function(b64) {
+      loadingRecs = false;
+      try { recTracks = JSON.parse(decodeB64Utf8(b64) || "[]"); } catch (e) { recTracks = []; }
+      if (activeTab === "rec") renderList();
+    };
+
+    function addAndPlay(item) {
       const newTrack = {
         id: "yt_" + Date.now(),
         title: item.title,
         artist: item.artist,
         sourceType: "youtube",
-        url: item.url
+        url: item.url,
+        thumb: item.thumb || ""
       };
       ytSaved.unshift(newTrack);
-      saveYtList();
-      updateCounts();
+      if (hasBridge()) window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
       playTrack(newTrack.id);
     }
 
-    function removeYouTubeTrack(id) {
-      ytSaved = ytSaved.filter(t => t.id !== id);
-      saveYtList();
-      updateCounts();
+    function toggleFavObj(t) {
+      if (hasBridge()) {
+        window.AndroidAutoBridge.toggleFavoriteTrack(t.id, t.title, t.artist, t.sourceType || "youtube", t.url, t.thumb || "");
+        favTracks = JSON.parse(window.AndroidAutoBridge.getFavoritesJson() || "[]");
+      }
       renderList();
     }
 
-    function saveYtList() {
-      if (hasBridge()) {
-        window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
-      }
+    function removeSaved(id) {
+      ytSaved = ytSaved.filter(t => t.id !== id);
+      if (hasBridge()) window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
+      renderList();
     }
 
     function switchTab(tab) {
       activeTab = tab;
-      document.getElementById("tabSaved").classList.toggle("active", tab === "saved");
-      document.getElementById("tabResults").classList.toggle("active", tab === "results");
-      document.getElementById("tabLocal").classList.toggle("active", tab === "local");
+      ["saved","fav","rec","results","local"].forEach(k => {
+        document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
+      });
+      if (tab === "rec" && !recTracks.length && hasBridge()) {
+        loadingRecs = true;
+        window.AndroidAutoBridge.loadRecommendations();
+      }
       renderList();
-    }
-
-    function updateCounts() {
-      document.getElementById("countYt").textContent = ytSaved.length;
-      document.getElementById("countRes").textContent = ytResults.length;
-      document.getElementById("countLoc").textContent = localTracks.length;
     }
 
     function renderList() {
       const box = document.getElementById("mainList");
       box.innerHTML = "";
 
-      if (activeTab === "results") {
-        if (searching) {
-          box.innerHTML = `<div class="empty-msg">Buscando audio en YouTube sin anuncios...</div>`;
+      if (activeTab === "results" || activeTab === "rec") {
+        const isRes = activeTab === "results";
+        const arr = isRes ? ytResults : recTracks;
+        if ((isRes && searching) || (!isRes && loadingRecs)) {
+          box.innerHTML = `<div class="empty-msg">Cargando canciones sin anuncios...</div>`;
           return;
         }
-        if (!ytResults.length) {
-          box.innerHTML = `<div class="empty-msg">Sin resultados. Escribe el nombre de una canción o artista arriba y toca Buscar.</div>`;
+        if (!arr.length) {
+          box.innerHTML = `<div class="empty-msg">${isRes ? "Escribe arriba para buscar en YouTube." : "Escucha una canción para generar recomendaciones a tu gusto."}</div>`;
           return;
         }
-        ytResults.forEach((r, idx) => {
+        arr.forEach((r) => {
           const div = document.createElement("div");
           div.className = "item";
           div.innerHTML = `
+            <img class="thumb" src="${escapeHtml(r.thumb || "")}" onerror="this.style.display='none'" />
             <div class="item-meta">
               <div class="item-title">${escapeHtml(r.title)}</div>
               <div class="item-sub">${escapeHtml(r.artist)}</div>
             </div>
             <div class="item-actions">
-              <button class="btn-sm btn-add" onclick="addYouTubeTrack(${idx})">+ Agregar y Sonar</button>
+              <button class="btn-sm btn-add">▶ Sonar</button>
             </div>
           `;
+          div.querySelector(".btn-add").onclick = () => addAndPlay(r);
           box.appendChild(div);
         });
         return;
       }
 
       if (activeTab === "local") {
-        const enabled = document.getElementById("localToggle").checked;
-        if (!enabled) {
-          box.innerHTML = `<div class="empty-msg">La lectura local está apagada. Activa el interruptor de arriba para cargar la música del teléfono.</div>`;
+        if (!document.getElementById("localToggle").checked) {
+          box.innerHTML = `<div class="empty-msg">Activa el interruptor de arriba para leer música local.</div>`;
           return;
         }
         if (!localTracks.length) {
-          box.innerHTML = `<div class="empty-msg">No se encontraron canciones locales o falta conceder permiso de audio.</div>`;
+          box.innerHTML = `<div class="empty-msg">No se encontraron archivos MP3 locales.</div>`;
           return;
         }
-        localTracks.forEach(t => {
-          const div = document.createElement("div");
-          div.className = "item" + (t.id === currentId ? " playing" : "");
-          div.innerHTML = `
-            <div class="item-meta" onclick="playTrack('${t.id}')">
-              <div class="item-title">${escapeHtml(t.title)}</div>
-              <div class="item-sub">${escapeHtml(t.artist)}</div>
-            </div>
-            <div class="item-actions">
-              <button class="btn-sm btn-play" onclick="playTrack('${t.id}')">▶</button>
-            </div>
-          `;
-          box.appendChild(div);
-        });
+        renderPlayableArray(box, localTracks, false);
         return;
       }
 
-      if (!ytSaved.length) {
-        box.innerHTML = `<div class="empty-msg">Tu lista de YouTube está vacía. Busca canciones arriba para agregarlas sin anuncios.</div>`;
+      const arr = activeTab === "fav" ? favTracks : ytSaved;
+      if (!arr.length) {
+        box.innerHTML = `<div class="empty-msg">${activeTab === "fav" ? "Aún no tienes favoritos. Toca ♥ en cualquier canción." : "Tu lista está vacía. Busca canciones arriba."}</div>`;
         return;
       }
-      ytSaved.forEach(t => {
+      renderPlayableArray(box, arr, activeTab === "saved");
+    }
+
+    function renderPlayableArray(box, arr, allowDelete) {
+      arr.forEach(t => {
         const div = document.createElement("div");
         div.className = "item" + (t.id === currentId ? " playing" : "");
         div.innerHTML = `
-          <div class="item-meta" onclick="playTrack('${t.id}')">
+          ${t.thumb ? `<img class="thumb" src="${escapeHtml(t.thumb)}" onerror="this.style.display='none'" />` : ""}
+          <div class="item-meta">
             <div class="item-title">${escapeHtml(t.title)}</div>
-            <div class="item-sub">YouTube Sin Anuncios • ${escapeHtml(t.artist)}</div>
+            <div class="item-sub">${escapeHtml(t.artist)}</div>
           </div>
           <div class="item-actions">
-            <button class="btn-sm btn-play" onclick="playTrack('${t.id}')">▶</button>
-            <button class="btn-sm btn-del" onclick="removeYouTubeTrack('${t.id}')">✕</button>
+            <button class="btn-sm btn-fav">${isFavId(t.id) ? "♥" : "♡"}</button>
+            <button class="btn-sm btn-play">▶</button>
+            ${allowDelete ? `<button class="btn-sm btn-del">✕</button>` : ""}
           </div>
         `;
+        div.querySelector(".item-meta").onclick = () => playTrack(t.id);
+        div.querySelector(".btn-play").onclick = () => playTrack(t.id);
+        div.querySelector(".btn-fav").onclick = () => toggleFavObj(t);
+        if (allowDelete) div.querySelector(".btn-del").onclick = () => removeSaved(t.id);
         box.appendChild(div);
       });
     }
 
     function playTrack(id) {
-      currentId = id;
-      isPlaying = true;
+      currentId = id; isPlaying = true;
       if (hasBridge()) window.AndroidAutoBridge.playId(id);
       syncBar();
     }
-
     function togglePlay() {
       isPlaying = !isPlaying;
       if (hasBridge()) window.AndroidAutoBridge.togglePlayPause(isPlaying);
       syncBar();
     }
-
-    function nextTrack() {
-      if (hasBridge()) window.AndroidAutoBridge.next();
-      setTimeout(pollStatus, 400);
+    function toggleShuffle() {
+      if (hasBridge()) isShuffle = window.AndroidAutoBridge.toggleShuffle();
+      syncBar();
     }
-
-    function prevTrack() {
-      if (hasBridge()) window.AndroidAutoBridge.prev();
-      setTimeout(pollStatus, 400);
-    }
+    function nextTrack() { if (hasBridge()) window.AndroidAutoBridge.next(); setTimeout(pollStatus, 400); }
+    function prevTrack() { if (hasBridge()) window.AndroidAutoBridge.prev(); setTimeout(pollStatus, 400); }
 
     function syncBar() {
-      const all = [...ytSaved, ...localTracks];
+      const all = [...ytSaved, ...favTracks, ...localTracks];
       const found = all.find(x => x.id === currentId);
       document.getElementById("nowTitle").textContent = found ? found.title : "Elige una canción";
-      document.getElementById("playStatus").textContent = isPlaying ? "SONANDO EN ANDROID AUTO (SIN ANUNCIOS)" : "EN PAUSA";
+      document.getElementById("playStatus").textContent = isPlaying ? "SONANDO EN ANDROID AUTO" : "EN PAUSA";
       document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸" : "▶";
+      document.getElementById("btnShuffle").classList.toggle("c-on", isShuffle);
       renderList();
     }
 
@@ -567,6 +442,7 @@
       try {
         const st = JSON.parse(window.AndroidAutoBridge.getStatus());
         isPlaying = st.playing;
+        isShuffle = !!st.shuffle;
         if (st.currentId) currentId = st.currentId;
         syncBar();
       } catch (e) {}
@@ -577,7 +453,7 @@
     });
 
     refreshAll();
-    setInterval(pollStatus, 1800);
+    setInterval(pollStatus, 2000);
   </script>
 </body>
 </html>
