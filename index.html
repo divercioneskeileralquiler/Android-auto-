@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Keiler Auto Music</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --card: #111827;
+      --card2: #1a2336;
+      --accent: #00e5ff;
+      --yt: #ff1744;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 120px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    header h1 {
+      font-size: 1.2rem;
+      background: linear-gradient(90deg, var(--accent), #fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { font-size: 0.74rem; color: var(--muted); }
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0,229,255,0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0,229,255,0.3);
+    }
+
+    /* Switch Música Local */
+    .switch-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .switch-info h3 { font-size: 0.95rem; margin-bottom: 3px; }
+    .switch-info span { font-size: 0.76rem; color: var(--muted); }
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 22px; width: 22px;
+      left: 3px; bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(24px); background: #041019; }
+
+    /* Buscador YouTube sin anuncios */
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .search-box input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-box button {
+      background: var(--yt);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(0,229,255,0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .list { display: flex; flex-direction: column; gap: 9px; }
+    .item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .item.playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(0,229,255,0.16);
+    }
+    .item-meta { flex: 1; padding-right: 10px; overflow: hidden; }
+    .item-title { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .item-actions { display: flex; gap: 7px; }
+    .btn-sm {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-add { background: var(--accent); color: #041019; }
+    .btn-play { background: rgba(0,229,255,0.16); color: var(--accent); }
+    .btn-del { background: rgba(239,68,68,0.16); color: #f87171; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 26px 12px;
+      background: var(--card);
+      border-radius: 14px;
+    }
+
+    /* Barra inferior fija */
+    .player-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(12, 18, 30, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(0,229,255,0.25);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .now-box { flex: 1; overflow: hidden; }
+    .now-box small { color: var(--accent); font-size: 0.68rem; font-weight: 800; display: block; }
+    .now-box span { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .ctrls { display: flex; gap: 8px; }
+    .c-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: #1e293b;
+      color: #fff;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .c-main { background: var(--accent); color: #041019; font-weight: 800; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>KEILER AUTO MUSIC</h1>
+      <p>YouTube Sin Anuncios + Música Local</p>
+    </div>
+    <div class="pill">ANDROID AUTO</div>
+  </header>
+
+  <!-- Interruptor para activar o desactivar la lectura de música del teléfono -->
+  <div class="switch-card">
+    <div class="switch-info">
+      <h3>Leer música local del teléfono</h3>
+      <span id="localStateText">Desactivado — Solo YouTube en Android Auto</span>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="localToggle" onchange="toggleLocalMusic(this.checked)" />
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <!-- Buscador directo en YouTube sin publicidad -->
+  <div class="search-box">
+    <input type="text" id="ytQuery" placeholder="Buscar canción o artista en YouTube..." onkeydown="if(event.key==='Enter') doSearchYT()" />
+    <button onclick="doSearchYT()">Buscar</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabSaved" onclick="switchTab('saved')">Mi Lista Auto (<span id="countYt">0</span>)</button>
+    <button class="tab-btn" id="tabResults" onclick="switchTab('results')">Resultados YT (<span id="countRes">0</span>)</button>
+    <button class="tab-btn" id="tabLocal" onclick="switchTab('local')">Local (<span id="countLoc">0</span>)</button>
+  </div>
+
+  <div class="list" id="mainList"></div>
+
+  <div class="player-bar">
+    <div class="now-box">
+      <small id="playStatus">LISTO PARA ANDROID AUTO</small>
+      <span id="nowTitle">Elige una canción</span>
+    </div>
+    <div class="ctrls">
+      <button class="c-btn" onclick="prevTrack()">⏮</button>
+      <button class="c-btn c-main" id="btnPlayPause" onclick="togglePlay()">▶</button>
+      <button class="c-btn" onclick="nextTrack()">⏭</button>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = "saved";
+    let ytSaved = [];
+    let ytResults = [];
+    let localTracks = [];
+    let currentId = "";
+    let isPlaying = false;
+    let searching = false;
+
+    function hasBridge() {
+      return typeof window.AndroidAutoBridge !== "undefined";
+    }
+
+    function refreshAll() {
+      if (hasBridge()) {
+        try {
+          ytSaved = JSON.parse(window.AndroidAutoBridge.getYouTubeTracksJson() || "[]");
+          const localOn = window.AndroidAutoBridge.isLocalEnabled();
+          document.getElementById("localToggle").checked = localOn;
+          updateLocalLabel(localOn);
+          localTracks = localOn ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
+        } catch (e) {}
+      }
+      updateCounts();
+      renderList();
+    }
+
+    function updateLocalLabel(enabled) {
+      document.getElementById("localStateText").textContent = enabled
+        ? "Activado — Carpeta Local visible en Android Auto"
+        : "Desactivado — Ocultando archivos del teléfono";
+    }
+
+    function toggleLocalMusic(checked) {
+      updateLocalLabel(checked);
+      if (hasBridge()) {
+        window.AndroidAutoBridge.setLocalEnabled(checked);
+        setTimeout(() => {
+          localTracks = checked ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
+          updateCounts();
+          if (activeTab === "local") renderList();
+        }, 500);
+      }
+    }
+
+    function doSearchYT() {
+      const q = document.getElementById("ytQuery").value.trim();
+      if (!q) return;
+      searching = true;
+      switchTab("results");
+      if (hasBridge()) {
+        window.AndroidAutoBridge.searchYouTube(q);
+      }
+    }
+
+    window.onYouTubeSearchResults = function(jsonStr) {
+      searching = false;
+      try {
+        ytResults = JSON.parse(jsonStr || "[]");
+      } catch (e) {
+        ytResults = [];
+      }
+      updateCounts();
+      if (activeTab === "results") renderList();
+    };
+
+    function addYouTubeTrack(idx) {
+      const item = ytResults[idx];
+      if (!item) return;
+      const newTrack = {
+        id: "yt_" + Date.now(),
+        title: item.title,
+        artist: item.artist,
+        sourceType: "youtube",
+        url: item.url
+      };
+      ytSaved.unshift(newTrack);
+      saveYtList();
+      updateCounts();
+      playTrack(newTrack.id);
+    }
+
+    function removeYouTubeTrack(id) {
+      ytSaved = ytSaved.filter(t => t.id !== id);
+      saveYtList();
+      updateCounts();
+      renderList();
+    }
+
+    function saveYtList() {
+      if (hasBridge()) {
+        window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabSaved").classList.toggle("active", tab === "saved");
+      document.getElementById("tabResults").classList.toggle("active", tab === "results");
+      document.getElementById("tabLocal").classList.toggle("active", tab === "local");
+      renderList();
+    }
+
+    function updateCounts() {
+      document.getElementById("countYt").textContent = ytSaved.length;
+      document.getElementById("countRes").textContent = ytResults.length;
+      document.getElementById("countLoc").textContent = localTracks.length;
+    }
+
+    function renderList() {
+      const box = document.getElementById("mainList");
+      box.innerHTML = "";
+
+      if (activeTab === "results") {
+        if (searching) {
+          box.innerHTML = `<div class="empty-msg">Buscando audio en YouTube sin anuncios...</div>`;
+          return;
+        }
+        if (!ytResults.length) {
+          box.innerHTML = `<div class="empty-msg">Escribe el nombre de una canción arriba y toca Buscar.</div>`;
+          return;
+        }
+        ytResults.forEach((r, idx) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="item-meta">
+              <div class="item-title">${r.title}</div>
+              <div class="item-sub">${r.artist}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm btn-add" onclick="addYouTubeTrack(${idx})">+ Agregar y Sonar</button>
+            </div>
+          `;
+          box.appendChild(div);
+        });
+        return;
+      }
+
+      if (activeTab === "local") {
+        const enabled = document.getElementById("localToggle").checked;
+        if (!enabled) {
+          box.innerHTML = `<div class="empty-msg">La lectura local está apagada. Activa el interruptor de arriba para cargar la música del teléfono.</div>`;
+          return;
+        }
+        if (!localTracks.length) {
+          box.innerHTML = `<div class="empty-msg">No se encontraron canciones locales o falta conceder permiso de audio.</div>`;
+          return;
+        }
+        localTracks.forEach(t => {
+          const div = document.createElement("div");
+          div.className = "item" + (t.id === currentId ? " playing" : "");
+          div.innerHTML = `
+            <div class="item-meta" onclick="playTrack('${t.id}')">
+              <div class="item-title">${t.title}</div>
+              <div class="item-sub">${t.artist}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm btn-play" onclick="playTrack('${t.id}')">▶</button>
+            </div>
+          `;
+          box.appendChild(div);
+        });
+        return;
+      }
+
+      // Pestaña "saved" (Mi Lista Auto)
+      if (!ytSaved.length) {
+        box.innerHTML = `<div class="empty-msg">Tu lista de YouTube está vacía. Busca canciones arriba para agregarlas sin anuncios.</div>`;
+        return;
+      }
+      ytSaved.forEach(t => {
+        const div = document.createElement("div");
+        div.className = "item" + (t.id === currentId ? " playing" : "");
+        div.innerHTML = `
+          <div class="item-meta" onclick="playTrack('${t.id}')">
+            <div class="item-title">${t.title}</div>
+            <div class="item-sub">YouTube Sin Anuncios • ${t.artist}</div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-sm btn-play" onclick="playTrack('${t.id}')">▶</button>
+            <button class="btn-sm btn-del" onclick="removeYouTubeTrack('${t.id}')">✕</button>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function playTrack(id) {
+      currentId = id;
+      isPlaying = true;
+      if (hasBridge()) window.AndroidAutoBridge.playId(id);
+      syncBar();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      if (hasBridge()) window.AndroidAutoBridge.togglePlayPause(isPlaying);
+      syncBar();
+    }
+
+    function nextTrack() {
+      if (hasBridge()) window.AndroidAutoBridge.next();
+      setTimeout(pollStatus, 400);
+    }
+
+    function prevTrack() {
+      if (hasBridge()) window.AndroidAutoBridge.prev();
+      setTimeout(pollStatus, 400);
+    }
+
+    function syncBar() {
+      const all = [...ytSaved, ...localTracks];
+      const found = all.find(x => x.id === currentId);
+      document.getElementById("nowTitle").textContent = found ? found.title : "Elige una canción";
+      document.getElementById("playStatus").textContent = isPlaying ? "SONANDO EN ANDROID AUTO (SIN ANUNCIOS)" : "EN PAUSA";
+      document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸" : "▶";
+      renderList();
+    }
+
+    function pollStatus() {
+      if (!hasBridge()) return;
+      try {
+        const st = JSON.parse(window.AndroidAutoBridge.getStatus());
+        isPlaying = st.playing;
+        if (st.currentId) currentId = st.currentId;
+        syncBar();
+      } catch (e) {}
+    }
+
+    refreshAll();
+    setInterval(pollStatus, 1800);
+  </script>
+</body>
+</html>
