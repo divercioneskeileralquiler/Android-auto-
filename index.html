@@ -46,7 +46,6 @@
       border: 1px solid rgba(0,229,255,0.3);
     }
 
-    /* Switch Música Local */
     .switch-card {
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.08);
@@ -86,21 +85,27 @@
     input:checked + .slider { background: var(--accent); }
     input:checked + .slider:before { transform: translateX(24px); background: #041019; }
 
-    /* Buscador YouTube sin anuncios */
+    /* Buscador + Sugerencias desplegables */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
     .search-box {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
     }
     .search-box input {
       flex: 1;
       background: var(--card);
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
       border-radius: 12px;
       padding: 12px 14px;
       color: #fff;
       font-size: 0.92rem;
       outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
     }
     .search-box button {
       background: var(--yt);
@@ -112,6 +117,33 @@
       font-size: 0.88rem;
       cursor: pointer;
     }
+    .suggestions-box {
+      position: absolute;
+      top: 52px;
+      left: 0;
+      right: 0;
+      background: #141d2e;
+      border: 1px solid rgba(0,229,255,0.35);
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 99;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      display: none;
+    }
+    .suggestions-box.show { display: block; }
+    .sug-item {
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .sug-item:last-child { border-bottom: none; }
+    .sug-item:active { background: rgba(0,229,255,0.18); }
+    .sug-icon { color: var(--accent); font-size: 0.85rem; }
 
     .tabs {
       display: flex;
@@ -174,7 +206,6 @@
       border-radius: 14px;
     }
 
-    /* Barra inferior fija */
     .player-bar {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -213,7 +244,6 @@
     <div class="pill">ANDROID AUTO</div>
   </header>
 
-  <!-- Interruptor para activar o desactivar la lectura de música del teléfono -->
   <div class="switch-card">
     <div class="switch-info">
       <h3>Leer música local del teléfono</h3>
@@ -225,10 +255,13 @@
     </label>
   </div>
 
-  <!-- Buscador directo en YouTube sin publicidad -->
-  <div class="search-box">
-    <input type="text" id="ytQuery" placeholder="Buscar canción o artista en YouTube..." onkeydown="if(event.key==='Enter') doSearchYT()" />
-    <button onclick="doSearchYT()">Buscar</button>
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="text" id="ytQuery" autocomplete="off" placeholder="Buscar canción o artista en YouTube..."
+             oninput="onQueryTyping()" onkeydown="if(event.key==='Enter') doSearchYT()" />
+      <button onclick="doSearchYT()">Buscar</button>
+    </div>
+    <div class="suggestions-box" id="suggestionsBox"></div>
   </div>
 
   <div class="tabs">
@@ -259,9 +292,22 @@
     let currentId = "";
     let isPlaying = false;
     let searching = false;
+    let suggestTimer = null;
 
     function hasBridge() {
       return typeof window.AndroidAutoBridge !== "undefined";
+    }
+
+    function decodeB64Utf8(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function refreshAll() {
@@ -296,9 +342,55 @@
       }
     }
 
+    function onQueryTyping() {
+      const q = document.getElementById("ytQuery").value.trim();
+      clearTimeout(suggestTimer);
+      if (q.length < 2) {
+        hideSuggestions();
+        return;
+      }
+      suggestTimer = setTimeout(() => {
+        if (hasBridge()) {
+          window.AndroidAutoBridge.getSuggestions(q);
+        }
+      }, 220);
+    }
+
+    window.onYouTubeSuggestionsB64 = function(b64) {
+      try {
+        const list = JSON.parse(decodeB64Utf8(b64) || "[]");
+        const box = document.getElementById("suggestionsBox");
+        if (!list.length || document.getElementById("ytQuery").value.trim().length < 2) {
+          hideSuggestions();
+          return;
+        }
+        box.innerHTML = "";
+        list.forEach(text => {
+          const div = document.createElement("div");
+          div.className = "sug-item";
+          div.innerHTML = `<span class="sug-icon">🔍</span><span>${escapeHtml(text)}</span>`;
+          div.onclick = () => {
+            document.getElementById("ytQuery").value = text;
+            hideSuggestions();
+            doSearchYT();
+          };
+          box.appendChild(div);
+        });
+        box.classList.add("show");
+      } catch (e) {
+        hideSuggestions();
+      }
+    };
+
+    function hideSuggestions() {
+      document.getElementById("suggestionsBox").classList.remove("show");
+    }
+
     function doSearchYT() {
       const q = document.getElementById("ytQuery").value.trim();
       if (!q) return;
+      hideSuggestions();
+      document.getElementById("ytQuery").blur();
       searching = true;
       switchTab("results");
       if (hasBridge()) {
@@ -306,10 +398,10 @@
       }
     }
 
-    window.onYouTubeSearchResults = function(jsonStr) {
+    window.onYouTubeSearchResultsB64 = function(b64) {
       searching = false;
       try {
-        ytResults = JSON.parse(jsonStr || "[]");
+        ytResults = JSON.parse(decodeB64Utf8(b64) || "[]");
       } catch (e) {
         ytResults = [];
       }
@@ -370,7 +462,7 @@
           return;
         }
         if (!ytResults.length) {
-          box.innerHTML = `<div class="empty-msg">Escribe el nombre de una canción arriba y toca Buscar.</div>`;
+          box.innerHTML = `<div class="empty-msg">Sin resultados. Escribe el nombre de una canción o artista arriba y toca Buscar.</div>`;
           return;
         }
         ytResults.forEach((r, idx) => {
@@ -378,8 +470,8 @@
           div.className = "item";
           div.innerHTML = `
             <div class="item-meta">
-              <div class="item-title">${r.title}</div>
-              <div class="item-sub">${r.artist}</div>
+              <div class="item-title">${escapeHtml(r.title)}</div>
+              <div class="item-sub">${escapeHtml(r.artist)}</div>
             </div>
             <div class="item-actions">
               <button class="btn-sm btn-add" onclick="addYouTubeTrack(${idx})">+ Agregar y Sonar</button>
@@ -405,8 +497,8 @@
           div.className = "item" + (t.id === currentId ? " playing" : "");
           div.innerHTML = `
             <div class="item-meta" onclick="playTrack('${t.id}')">
-              <div class="item-title">${t.title}</div>
-              <div class="item-sub">${t.artist}</div>
+              <div class="item-title">${escapeHtml(t.title)}</div>
+              <div class="item-sub">${escapeHtml(t.artist)}</div>
             </div>
             <div class="item-actions">
               <button class="btn-sm btn-play" onclick="playTrack('${t.id}')">▶</button>
@@ -417,7 +509,6 @@
         return;
       }
 
-      // Pestaña "saved" (Mi Lista Auto)
       if (!ytSaved.length) {
         box.innerHTML = `<div class="empty-msg">Tu lista de YouTube está vacía. Busca canciones arriba para agregarlas sin anuncios.</div>`;
         return;
@@ -427,8 +518,8 @@
         div.className = "item" + (t.id === currentId ? " playing" : "");
         div.innerHTML = `
           <div class="item-meta" onclick="playTrack('${t.id}')">
-            <div class="item-title">${t.title}</div>
-            <div class="item-sub">YouTube Sin Anuncios • ${t.artist}</div>
+            <div class="item-title">${escapeHtml(t.title)}</div>
+            <div class="item-sub">YouTube Sin Anuncios • ${escapeHtml(t.artist)}</div>
           </div>
           <div class="item-actions">
             <button class="btn-sm btn-play" onclick="playTrack('${t.id}')">▶</button>
@@ -480,6 +571,10 @@
         syncBar();
       } catch (e) {}
     }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) hideSuggestions();
+    });
 
     refreshAll();
     setInterval(pollStatus, 1800);
