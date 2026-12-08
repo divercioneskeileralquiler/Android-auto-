@@ -3,49 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Keiler Auto Music v4.0</title>
+  <title>Keiler Auto Music v4.2</title>
   <style>
     :root {
-      --bg: #080c14;
-      --card: #111827;
-      --accent: #00e5ff;
-      --gold: #ffb300;
-      --yt: #ff1744;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #080c14; --card: #111827; --accent: #00e5ff; --gold: #ffb300;
+      --yt: #ff1744; --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 130px; }
+
+    /* Pantalla de Login / Bloqueo */
+    #authOverlay {
+      position: fixed; inset: 0; background: #060911; z-index: 999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .auth-card {
+      width: 100%; max-width: 360px; background: var(--card);
+      border: 1px solid rgba(0,229,255,0.28); border-radius: 20px; padding: 24px 20px;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .auth-card h2 {
+      font-size: 1.25rem; margin-bottom: 6px;
+      background: linear-gradient(90deg, var(--accent), #fff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .auth-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+    .auth-card input {
+      width: 100%; background: #0b1120; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 0.92rem;
+      margin-bottom: 10px; outline: none;
+    }
+    .auth-card input:focus { border-color: var(--accent); }
+    .auth-card button {
+      width: 100%; background: var(--accent); color: #041019; border: none;
+      border-radius: 12px; padding: 13px; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    #authMsg { margin-top: 12px; font-size: 0.8rem; color: #f87171; min-height: 20px; }
+
     header {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    header h1 {
-      font-size: 1.12rem;
-      background: linear-gradient(90deg, var(--accent), #fff);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    header p { font-size: 0.7rem; color: var(--muted); }
-    .pill {
-      font-size: 0.66rem; font-weight: 800; padding: 5px 10px; border-radius: 999px;
-      background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.3);
-    }
+    header h1 { font-size: 1.1rem; background: linear-gradient(90deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { font-size: 0.68rem; color: var(--muted); }
+    .hdr-right { display: flex; align-items: center; gap: 6px; }
+    .pill { font-size: 0.64rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+    .btn-out { background: rgba(239,68,68,0.16); color: #f87171; border: none; border-radius: 8px; padding: 5px 8px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
 
-    /* Panel rápido: Modo Género/Salteado + Ecualizador + Switch Local */
-    .control-panel {
-      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
+    .control-panel { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .row label { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
     .seg-group { display: flex; gap: 5px; }
-    .seg-btn {
-      border: 1px solid rgba(255,255,255,0.12); background: #0b1120; color: var(--muted);
-      padding: 6px 10px; border-radius: 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
+    .seg-btn { border: 1px solid rgba(255,255,255,0.12); background: #0b1120; color: var(--muted); padding: 6px 10px; border-radius: 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
     .seg-btn.active { background: rgba(0,229,255,0.18); color: var(--accent); border-color: var(--accent); }
     .seg-btn.active-gold { background: rgba(255,179,0,0.18); color: var(--gold); border-color: var(--gold); }
-
     .toggle { position: relative; width: 46px; height: 24px; flex-shrink: 0; }
     .toggle input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background: #334155; border-radius: 999px; transition: 0.25s; }
@@ -53,49 +64,26 @@
     input:checked + .slider { background: var(--accent); }
     input:checked + .slider:before { transform: translateX(22px); background: #041019; }
 
-    /* Buscador + Sugerencias */
     .search-wrap { position: relative; margin-bottom: 10px; }
     .search-box { display: flex; gap: 8px; }
-    .search-box input {
-      flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 0.9rem; outline: none;
-    }
+    .search-box input { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 0.9rem; outline: none; }
     .search-box input:focus { border-color: var(--accent); }
-    .search-box button {
-      background: var(--yt); color: #fff; border: none; border-radius: 12px;
-      padding: 0 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
-    }
-    .suggestions-box {
-      position: absolute; top: 48px; left: 0; right: 0; background: #141d2e;
-      border: 1px solid rgba(0,229,255,0.45); border-radius: 14px; overflow: hidden;
-      z-index: 99; box-shadow: 0 14px 30px rgba(0,0,0,0.7); display: none;
-    }
+    .search-box button { background: var(--yt); color: #fff; border: none; border-radius: 12px; padding: 0 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .suggestions-box { position: absolute; top: 48px; left: 0; right: 0; background: #141d2e; border: 1px solid rgba(0,229,255,0.45); border-radius: 14px; overflow: hidden; z-index: 99; box-shadow: 0 14px 30px rgba(0,0,0,0.7); display: none; }
     .suggestions-box.show { display: block; }
-    .sug-item {
-      padding: 11px 14px; font-size: 0.86rem; color: #e2e8f0;
-      border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; cursor: pointer;
-    }
+    .sug-item { padding: 11px 14px; font-size: 0.86rem; color: #e2e8f0; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 10px; cursor: pointer; }
 
     .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
-    .chip {
-      white-space: nowrap; background: #162033; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
-    }
+    .chip { white-space: nowrap; background: #162033; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
     .chip-indrive { background: rgba(0,229,255,0.16); color: var(--accent); border-color: rgba(0,229,255,0.4); }
     .chip-mix { background: rgba(255,179,0,0.15); color: var(--gold); border-color: rgba(255,179,0,0.35); }
 
     .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; }
-    .tab-btn {
-      padding: 9px 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
-      background: var(--card); color: var(--muted); font-weight: 700; font-size: 0.7rem; cursor: pointer;
-    }
+    .tab-btn { padding: 9px 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: var(--card); color: var(--muted); font-weight: 700; font-size: 0.7rem; cursor: pointer; }
     .tab-btn.active { background: rgba(0,229,255,0.16); color: var(--accent); border-color: var(--accent); }
 
     .list { display: flex; flex-direction: column; gap: 8px; }
-    .item {
-      background: var(--card); border-radius: 14px; padding: 10px 11px;
-      display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.06);
-    }
+    .item { background: var(--card); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.06); }
     .item.playing { border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,255,0.16); }
     .thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: #1e293b; flex-shrink: 0; }
     .item-meta { flex: 1; overflow: hidden; }
@@ -109,16 +97,11 @@
     .btn-pl { background: rgba(255,179,0,0.15); color: var(--gold); }
     .btn-del { background: rgba(239,68,68,0.14); color: #f87171; }
     .empty-msg { text-align: center; color: var(--muted); font-size: 0.83rem; padding: 24px 12px; background: var(--card); border-radius: 14px; }
-
     .pl-header { display: flex; gap: 8px; margin-bottom: 10px; }
     .pl-header input { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 0.85rem; }
     .pl-header button { background: var(--accent); color: #041019; border: none; border-radius: 10px; padding: 0 14px; font-weight: 800; font-size: 0.8rem; }
 
-    .player-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(12, 18, 30, 0.97);
-      backdrop-filter: blur(12px); border-top: 1px solid rgba(0,229,255,0.25);
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
+    .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(12, 18, 30, 0.97); backdrop-filter: blur(12px); border-top: 1px solid rgba(0,229,255,0.25); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .now-box { flex: 1; overflow: hidden; }
     .now-box small { color: var(--accent); font-size: 0.65rem; font-weight: 800; display: block; }
     .now-box span { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
@@ -130,12 +113,27 @@
 </head>
 <body>
 
+  <!-- Pantalla de Acceso -->
+  <div id="authOverlay">
+    <div class="auth-card">
+      <h2>KEILER AUTO MUSIC</h2>
+      <p>Ingresa tu usuario asignado para activar la app y Android Auto</p>
+      <input type="text" id="loginUser" placeholder="Usuario (ej. esposa)" autocomplete="off" />
+      <input type="password" id="loginPin" placeholder="Clave / PIN" />
+      <button onclick="doLogin()">Ingresar</button>
+      <div id="authMsg">Verificando acceso...</div>
+    </div>
+  </div>
+
   <header>
     <div>
       <h1>KEILER AUTO MUSIC</h1>
-      <p>Éxitos • Mix InDrive • Mix Largos • EQ</p>
+      <p id="userBadge">v4.2 • Acceso verificado</p>
     </div>
-    <div class="pill">v4.0 ULTIMATE</div>
+    <div class="hdr-right">
+      <div class="pill">v4.2</div>
+      <button class="btn-out" onclick="doLogout()">Salir</button>
+    </div>
   </header>
 
   <div class="control-panel">
@@ -208,31 +206,49 @@
   </div>
 
   <script>
-    let activeTab = "saved";
-    let ytSaved = [];
-    let favTracks = [];
-    let playlists = [];
-    let ytResults = [];
-    let localTracks = [];
-    let currentId = "";
-    let currentTitle = "";
-    let isPlaying = false;
-    let isRepeat = false;
-    let autoMode = "same";
-    let eqPreset = "auto";
-    let searching = false;
-    let suggestTimer = null;
+    let activeTab = "saved", ytSaved = [], favTracks = [], playlists = [], ytResults = [], localTracks = [];
+    let currentId = "", currentTitle = "", isPlaying = false, isRepeat = false, autoMode = "same", eqPreset = "auto", searching = false, suggestTimer = null;
 
     function hasBridge() { return typeof window.AndroidAutoBridge !== "undefined"; }
     function decodeB64Utf8(b64) {
-      const bin = atob(b64);
-      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const bin = atob(b64); const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
       return new TextDecoder("utf-8").decode(bytes);
     }
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
-    }
+    function escapeHtml(str) { return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
     function isFavId(id) { return favTracks.some(f => f.id === id); }
+
+    function doLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPin").value.trim();
+      if (!u || !p) { document.getElementById("authMsg").textContent = "Escribe usuario y clave"; return; }
+      document.getElementById("authMsg").style.color = "#00e5ff";
+      document.getElementById("authMsg").textContent = "Verificando con servidor...";
+      if (hasBridge()) window.AndroidAutoBridge.loginUser(u, p);
+    }
+
+    function doLogout() {
+      if (hasBridge()) window.AndroidAutoBridge.logoutUser();
+      document.getElementById("authOverlay").style.display = "flex";
+      document.getElementById("authMsg").style.color = "#f87171";
+      document.getElementById("authMsg").textContent = "Sesión cerrada";
+    }
+
+    window.onAuthResultB64 = function(b64) {
+      try {
+        const res = JSON.parse(decodeB64Utf8(b64));
+        if (res.valid) {
+          document.getElementById("authOverlay").style.display = "none";
+          document.getElementById("userBadge").textContent = `Usuario: ${res.user} • Vence: ${res.expires}`;
+          refreshAll();
+        } else {
+          document.getElementById("authOverlay").style.display = "flex";
+          document.getElementById("authMsg").style.color = "#f87171";
+          document.getElementById("authMsg").textContent = res.message || "Acceso denegado";
+        }
+      } catch (e) {
+        document.getElementById("authMsg").textContent = "Error al verificar acceso";
+      }
+    };
 
     function refreshAll() {
       if (hasBridge()) {
@@ -248,46 +264,26 @@
       renderList();
     }
 
-    function setMode(m) {
-      autoMode = m;
-      if (hasBridge()) window.AndroidAutoBridge.setAutoMode(m);
-      updateControlsUI();
-    }
-
-    function setEq(p) {
-      eqPreset = p;
-      if (hasBridge()) window.AndroidAutoBridge.setEqPreset(p);
-      updateControlsUI();
-    }
-
+    function setMode(m) { autoMode = m; if (hasBridge()) window.AndroidAutoBridge.setAutoMode(m); updateControlsUI(); }
+    function setEq(p) { eqPreset = p; if (hasBridge()) window.AndroidAutoBridge.setEqPreset(p); updateControlsUI(); }
     function updateControlsUI() {
       document.getElementById("modeSame").className = "seg-btn" + (autoMode === "same" ? " active" : "");
       document.getElementById("modeSalteado").className = "seg-btn" + (autoMode === "salteado" ? " active-gold" : "");
-      ["auto","bass","fiesta","voz"].forEach(k => {
-        document.getElementById("eq_" + k).className = "seg-btn" + (eqPreset === k ? " active" : "");
-      });
+      ["auto","bass","fiesta","voz"].forEach(k => document.getElementById("eq_" + k).className = "seg-btn" + (eqPreset === k ? " active" : ""));
       document.getElementById("btnRepeat").classList.toggle("c-on", isRepeat);
     }
-
     function toggleLocalMusic(checked) {
       if (hasBridge()) {
         window.AndroidAutoBridge.setLocalEnabled(checked);
-        setTimeout(() => {
-          localTracks = checked ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
-          if (activeTab === "local") renderList();
-        }, 500);
+        setTimeout(() => { localTracks = checked ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : []; if (activeTab === "local") renderList(); }, 500);
       }
     }
-
     function onQueryTyping() {
       const q = document.getElementById("ytQuery").value.trim();
       clearTimeout(suggestTimer);
       if (q.length < 2) { hideSuggestions(); return; }
-      suggestTimer = setTimeout(() => {
-        if (hasBridge()) window.AndroidAutoBridge.getSuggestions(q);
-      }, 200);
+      suggestTimer = setTimeout(() => { if (hasBridge()) window.AndroidAutoBridge.getSuggestions(q); }, 180);
     }
-
     window.onYouTubeSuggestionsB64 = function(b64) {
       try {
         const list = JSON.parse(decodeB64Utf8(b64) || "[]");
@@ -295,57 +291,32 @@
         if (!list.length || document.getElementById("ytQuery").value.trim().length < 2) { hideSuggestions(); return; }
         box.innerHTML = "";
         list.forEach(text => {
-          const div = document.createElement("div");
-          div.className = "sug-item";
+          const div = document.createElement("div"); div.className = "sug-item";
           div.innerHTML = `<span>🔍</span><span>${escapeHtml(text)}</span>`;
-          div.onclick = () => {
-            document.getElementById("ytQuery").value = text;
-            hideSuggestions();
-            doSearchYT("auto");
-          };
+          div.onclick = () => { document.getElementById("ytQuery").value = text; hideSuggestions(); doSearchYT("auto"); };
           box.appendChild(div);
         });
         box.classList.add("show");
       } catch (e) { hideSuggestions(); }
     };
-
     function hideSuggestions() { document.getElementById("suggestionsBox").classList.remove("show"); }
-
-    function quickSearch(q, mode) {
-      document.getElementById("ytQuery").value = q;
-      doSearchYT(mode);
-    }
-
+    function quickSearch(q, mode) { document.getElementById("ytQuery").value = q; doSearchYT(mode); }
     function doSearchYT(mode) {
-      const q = document.getElementById("ytQuery").value.trim();
-      if (!q) return;
-      hideSuggestions();
-      document.getElementById("ytQuery").blur();
-      searching = true;
-      switchTab("results");
+      const q = document.getElementById("ytQuery").value.trim(); if (!q) return;
+      hideSuggestions(); document.getElementById("ytQuery").blur(); searching = true; switchTab("results");
       if (hasBridge()) window.AndroidAutoBridge.searchYouTube(q, mode || "auto");
     }
-
     window.onYouTubeSearchResultsB64 = function(b64) {
       searching = false;
       try { ytResults = JSON.parse(decodeB64Utf8(b64) || "[]"); } catch (e) { ytResults = []; }
       if (activeTab === "results") renderList();
     };
-
     function addAndPlay(item) {
-      const newTrack = {
-        id: "yt_" + Date.now(),
-        title: item.title,
-        artist: item.artist,
-        sourceType: "youtube",
-        url: item.url,
-        thumb: item.thumb || ""
-      };
+      const newTrack = { id: "yt_" + Date.now(), title: item.title, artist: item.artist, sourceType: "youtube", url: item.url, thumb: item.thumb || "" };
       ytSaved.unshift(newTrack);
       if (hasBridge()) window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
       playTrack(newTrack.id);
     }
-
     function toggleFavObj(t) {
       if (hasBridge()) {
         window.AndroidAutoBridge.toggleFavoriteTrack(t.id, t.title, t.artist, t.sourceType || "youtube", t.url, t.thumb || "");
@@ -353,140 +324,62 @@
       }
       renderList();
     }
-
     function createPlaylist() {
-      const name = document.getElementById("newPlName").value.trim();
-      if (!name) return;
+      const name = document.getElementById("newPlName").value.trim(); if (!name) return;
       playlists.unshift({ id: String(Date.now()), name, tracks: [] });
       if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists));
       renderList();
     }
-
     function addTrackToPlaylist(t) {
       if (!playlists.length) return alert("Primero crea una playlist en la pestaña Playlists.");
-      const names = playlists.map((p, i) => `${i + 1}. ${p.name}`).join("\n");
-      const pick = prompt("¿A qué playlist quieres agregarla? Escribe el número:\n" + names, "1");
-      const idx = parseInt(pick, 10) - 1;
-      if (isNaN(idx) || !playlists[idx]) return;
+      const pick = prompt("¿A qué playlist? Escribe el número:\n" + playlists.map((p, i) => `${i + 1}. ${p.name}`).join("\n"), "1");
+      const idx = parseInt(pick, 10) - 1; if (isNaN(idx) || !playlists[idx]) return;
       playlists[idx].tracks.unshift(t);
       if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists));
-      alert("Agregada a " + playlists[idx].name + " (visible en Biblioteca de Android Auto).");
+      alert("Agregada a " + playlists[idx].name);
     }
-
-    function deletePlaylist(id) {
-      playlists = playlists.filter(p => p.id !== id);
-      if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists));
-      renderList();
-    }
-
-    function removeSaved(id) {
-      ytSaved = ytSaved.filter(t => t.id !== id);
-      if (hasBridge()) window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved));
-      renderList();
-    }
-
+    function deletePlaylist(id) { playlists = playlists.filter(p => p.id !== id); if (hasBridge()) window.AndroidAutoBridge.saveCustomPlaylistsJson(JSON.stringify(playlists)); renderList(); }
+    function removeSaved(id) { ytSaved = ytSaved.filter(t => t.id !== id); if (hasBridge()) window.AndroidAutoBridge.saveYouTubeTracksJson(JSON.stringify(ytSaved)); renderList(); }
     function switchTab(tab) {
       activeTab = tab;
-      ["saved","fav","playlists","results","local"].forEach(k => {
-        document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
-      });
+      ["saved","fav","playlists","results","local"].forEach(k => document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle("active", k === tab));
       renderList();
     }
-
     function renderList() {
-      const box = document.getElementById("mainList");
-      box.innerHTML = "";
-
+      const box = document.getElementById("mainList"); box.innerHTML = "";
       if (activeTab === "results") {
-        if (searching) { box.innerHTML = `<div class="empty-msg">Buscando éxitos más escuchados sin anuncios...</div>`; return; }
+        if (searching) { box.innerHTML = `<div class="empty-msg">Buscando éxitos sin anuncios...</div>`; return; }
         if (!ytResults.length) { box.innerHTML = `<div class="empty-msg">Busca una canción o toca Mix InDrive / Mix Largos arriba.</div>`; return; }
         ytResults.forEach(r => {
-          const div = document.createElement("div");
-          div.className = "item";
-          div.innerHTML = `
-            <img class="thumb" src="${escapeHtml(r.thumb || "")}" onerror="this.style.display='none'" />
-            <div class="item-meta">
-              <div class="item-title">${escapeHtml(r.title)}</div>
-              <div class="item-sub">${escapeHtml(r.artist)}</div>
-            </div>
-            <div class="item-actions">
-              <button class="btn-sm btn-add">▶ Sonar</button>
-            </div>
-          `;
-          div.querySelector(".btn-add").onclick = () => addAndPlay(r);
-          box.appendChild(div);
-        });
-        return;
+          const div = document.createElement("div"); div.className = "item";
+          div.innerHTML = `<img class="thumb" src="${escapeHtml(r.thumb || "")}" onerror="this.style.display='none'" /><div class="item-meta"><div class="item-title">${escapeHtml(r.title)}</div><div class="item-sub">${escapeHtml(r.artist)}</div></div><div class="item-actions"><button class="btn-sm btn-add">▶ Sonar</button></div>`;
+          div.querySelector(".btn-add").onclick = () => addAndPlay(r); box.appendChild(div);
+        }); return;
       }
-
       if (activeTab === "playlists") {
-        const hdr = document.createElement("div");
-        hdr.className = "pl-header";
-        hdr.innerHTML = `<input id="newPlName" placeholder="Nueva playlist (ej. Noche, Viaje)..." /><button onclick="createPlaylist()">+ Crear</button>`;
+        const hdr = document.createElement("div"); hdr.className = "pl-header";
+        hdr.innerHTML = `<input id="newPlName" placeholder="Nueva playlist..." /><button onclick="createPlaylist()">+ Crear</button>`;
         box.appendChild(hdr);
-        if (!playlists.length) {
-          const em = document.createElement("div");
-          em.className = "empty-msg";
-          em.textContent = "Crea playlists aquí y aparecerán en Biblioteca de Android Auto.";
-          box.appendChild(em);
-          return;
-        }
+        if (!playlists.length) { const em = document.createElement("div"); em.className = "empty-msg"; em.textContent = "Crea playlists aquí para verlas en Android Auto."; box.appendChild(em); return; }
         playlists.forEach(p => {
-          const div = document.createElement("div");
-          div.className = "item";
-          div.innerHTML = `
-            <div class="item-meta">
-              <div class="item-title">📁 ${escapeHtml(p.name)}</div>
-              <div class="item-sub">${p.tracks.length} canciones • Sincronizada con Android Auto</div>
-            </div>
-            <div class="item-actions">
-              <button class="btn-sm btn-del">✕</button>
-            </div>
-          `;
-          div.querySelector(".btn-del").onclick = () => deletePlaylist(p.id);
-          box.appendChild(div);
-        });
-        return;
+          const div = document.createElement("div"); div.className = "item";
+          div.innerHTML = `<div class="item-meta"><div class="item-title">📁 ${escapeHtml(p.name)}</div><div class="item-sub">${p.tracks.length} canciones</div></div><div class="item-actions"><button class="btn-sm btn-del">✕</button></div>`;
+          div.querySelector(".btn-del").onclick = () => deletePlaylist(p.id); box.appendChild(div);
+        }); return;
       }
-
       if (activeTab === "local") {
-        if (!document.getElementById("localToggle").checked) {
-          box.innerHTML = `<div class="empty-msg">Activa el interruptor de arriba para leer música local.</div>`;
-          return;
-        }
-        if (!localTracks.length) {
-          box.innerHTML = `<div class="empty-msg">No se encontraron archivos MP3 locales.</div>`;
-          return;
-        }
-        renderPlayableArray(box, localTracks, false);
-        return;
+        if (!document.getElementById("localToggle").checked) { box.innerHTML = `<div class="empty-msg">Activa el interruptor para leer música local.</div>`; return; }
+        if (!localTracks.length) { box.innerHTML = `<div class="empty-msg">No se encontraron archivos MP3 locales.</div>`; return; }
+        renderPlayableArray(box, localTracks, false); return;
       }
-
       const arr = activeTab === "fav" ? favTracks : ytSaved;
-      if (!arr.length) {
-        box.innerHTML = `<div class="empty-msg">${activeTab === "fav" ? "Aún no tienes favoritos. Toca ♥ en cualquier canción." : "Tu lista está vacía. Busca arriba o toca Mix InDrive."}</div>`;
-        return;
-      }
+      if (!arr.length) { box.innerHTML = `<div class="empty-msg">${activeTab === "fav" ? "Aún no tienes favoritos." : "Tu lista está vacía."}</div>`; return; }
       renderPlayableArray(box, arr, activeTab === "saved");
     }
-
     function renderPlayableArray(box, arr, allowDelete) {
       arr.forEach(t => {
-        const div = document.createElement("div");
-        div.className = "item" + (t.id === currentId ? " playing" : "");
-        div.innerHTML = `
-          ${t.thumb ? `<img class="thumb" src="${escapeHtml(t.thumb)}" onerror="this.style.display='none'" />` : ""}
-          <div class="item-meta">
-            <div class="item-title">${escapeHtml(t.title)}</div>
-            <div class="item-sub">${escapeHtml(t.artist)}</div>
-          </div>
-          <div class="item-actions">
-            <button class="btn-sm btn-fav">${isFavId(t.id) ? "♥" : "♡"}</button>
-            <button class="btn-sm btn-pl">+📁</button>
-            <button class="btn-sm btn-play">▶</button>
-            ${allowDelete ? `<button class="btn-sm btn-del">✕</button>` : ""}
-          </div>
-        `;
+        const div = document.createElement("div"); div.className = "item" + (t.id === currentId ? " playing" : "");
+        div.innerHTML = `${t.thumb ? `<img class="thumb" src="${escapeHtml(t.thumb)}" onerror="this.style.display='none'" />` : ""}<div class="item-meta"><div class="item-title">${escapeHtml(t.title)}</div><div class="item-sub">${escapeHtml(t.artist)}</div></div><div class="item-actions"><button class="btn-sm btn-fav">${isFavId(t.id) ? "♥" : "♡"}</button><button class="btn-sm btn-pl">+📁</button><button class="btn-sm btn-play">▶</button>${allowDelete ? `<button class="btn-sm btn-del">✕</button>` : ""}</div>`;
         div.querySelector(".item-meta").onclick = () => playTrack(t.id);
         div.querySelector(".btn-play").onclick = () => playTrack(t.id);
         div.querySelector(".btn-fav").onclick = () => toggleFavObj(t);
@@ -495,53 +388,29 @@
         box.appendChild(div);
       });
     }
-
-    function playTrack(id) {
-      currentId = id; isPlaying = true;
-      if (hasBridge()) window.AndroidAutoBridge.playId(id);
-      syncBar();
-    }
-    function togglePlay() {
-      isPlaying = !isPlaying;
-      if (hasBridge()) window.AndroidAutoBridge.togglePlayPause(isPlaying);
-      syncBar();
-    }
-    function toggleRepeat() {
-      if (hasBridge()) isRepeat = window.AndroidAutoBridge.toggleRepeat();
-      updateControlsUI();
-    }
+    function playTrack(id) { currentId = id; isPlaying = true; if (hasBridge()) window.AndroidAutoBridge.playId(id); syncBar(); }
+    function togglePlay() { isPlaying = !isPlaying; if (hasBridge()) window.AndroidAutoBridge.togglePlayPause(isPlaying); syncBar(); }
+    function toggleRepeat() { if (hasBridge()) isRepeat = window.AndroidAutoBridge.toggleRepeat(); updateControlsUI(); }
     function nextTrack() { if (hasBridge()) window.AndroidAutoBridge.next(); setTimeout(pollStatus, 400); }
     function prevTrack() { if (hasBridge()) window.AndroidAutoBridge.prev(); setTimeout(pollStatus, 400); }
-
     function syncBar() {
       document.getElementById("nowTitle").textContent = currentTitle || "Elige una canción";
-      document.getElementById("playStatus").textContent = isPlaying
-        ? (autoMode === "salteado" ? "SONANDO • MIX SALTEADO" : "SONANDO • MISMO GÉNERO")
-        : "EN PAUSA";
+      document.getElementById("playStatus").textContent = isPlaying ? (autoMode === "salteado" ? "SONANDO • MIX SALTEADO" : "SONANDO • MISMO GÉNERO") : "EN PAUSA";
       document.getElementById("btnPlayPause").textContent = isPlaying ? "⏸" : "▶";
-      updateControlsUI();
-      renderList();
+      updateControlsUI(); renderList();
     }
-
     function pollStatus() {
       if (!hasBridge()) return;
       try {
         const st = JSON.parse(window.AndroidAutoBridge.getStatus());
-        isPlaying = !!st.playing;
-        if (st.currentId) currentId = st.currentId;
-        if (st.title) currentTitle = st.title;
-        if (st.mode) autoMode = st.mode;
-        if (st.eq) eqPreset = st.eq;
-        isRepeat = !!st.repeat;
-        syncBar();
+        isPlaying = !!st.playing; if (st.currentId) currentId = st.currentId; if (st.title) currentTitle = st.title;
+        if (st.mode) autoMode = st.mode; if (st.eq) eqPreset = st.eq; isRepeat = !!st.repeat; syncBar();
       } catch (e) {}
     }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".search-wrap")) hideSuggestions(); });
 
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-wrap")) hideSuggestions();
-    });
-
-    refreshAll();
+    if (hasBridge()) window.AndroidAutoBridge.checkSavedAccess();
+    else document.getElementById("authOverlay").style.display = "none";
     setInterval(pollStatus, 2000);
   </script>
 </body>
