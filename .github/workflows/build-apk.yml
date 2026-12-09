@@ -1,4 +1,4 @@
-name: Build Keiler Auto Music v5.4 StableHits APK
+name: Build Keiler Auto Music v5.5 DuckControl APK
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Generate Android Auto Project v5.4 StableHits
+      - name: Generate Android Auto Project v5.5 DuckControl
         run: |
           mkdir -p app/src/main/java/com/keiler/autoplayer
           mkdir -p app/src/main/res/xml
@@ -79,8 +79,8 @@ jobs:
                   applicationId "com.keiler.autoplayer"
                   minSdk 24
                   targetSdk 34
-                  versionCode 13
-                  versionName "5.4-StableHits"
+                  versionCode 14
+                  versionName "5.5-DuckControl"
                   multiDexEnabled true
               }
 
@@ -251,14 +251,14 @@ jobs:
           </manifest>
           EOF
 
-          # index.html INTEGRADO v5.4 (Sin parpadeos, sin borrar input de playlists, IDs unificados)
+          # index.html INTEGRADO v5.5 (Con selector Avisos / Waze: Pausar, 25%, 50%, 75%, 100%)
           cat << 'EOF' > app/src/main/assets/index.html
           <!DOCTYPE html>
           <html lang="es">
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <title>Keiler Auto Music v5.4</title>
+            <title>Keiler Auto Music v5.5</title>
             <style>
               :root { --bg: #080c14; --card: #111827; --accent: #00e5ff; --gold: #ffb300; --yt: #ff1744; --text: #f8fafc; --muted: #94a3b8; }
               * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -291,9 +291,9 @@ jobs:
 
               .control-panel { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
               .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-              .row label { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
-              .seg-group { display: flex; gap: 5px; }
-              .seg-btn { border: 1px solid rgba(255,255,255,0.12); background: #0b1120; color: var(--muted); padding: 6px 10px; border-radius: 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+              .row label { font-size: 0.78rem; color: #cbd5e1; font-weight: 600; white-space: nowrap; }
+              .seg-group { display: flex; gap: 4px; flex-wrap: nowrap; }
+              .seg-btn { border: 1px solid rgba(255,255,255,0.12); background: #0b1120; color: var(--muted); padding: 6px 7px; border-radius: 9px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
               .seg-btn.active { background: rgba(0,229,255,0.18); color: var(--accent); border-color: var(--accent); }
               .seg-btn.active-gold { background: rgba(255,179,0,0.18); color: var(--gold); border-color: var(--gold); }
               .toggle { position: relative; width: 46px; height: 24px; flex-shrink: 0; }
@@ -374,11 +374,11 @@ jobs:
                 <img id="hdrLogo" class="hdr-logo" alt="Logo" />
                 <div>
                   <h1 id="hdrTitle">KEILER AUTO MUSIC</h1>
-                  <p id="userBadge">v5.4 • Estable y Éxitos</p>
+                  <p id="userBadge">v5.5 • Control de Avisos</p>
                 </div>
               </div>
               <div class="hdr-right">
-                <div class="pill">v5.4</div>
+                <div class="pill">v5.5</div>
                 <button class="btn-out" onclick="doLogout()">Salir</button>
               </div>
             </header>
@@ -398,6 +398,16 @@ jobs:
                   <button class="seg-btn" id="eq_bass" onclick="setEq('bass')">Bass</button>
                   <button class="seg-btn" id="eq_fiesta" onclick="setEq('fiesta')">Fiesta</button>
                   <button class="seg-btn" id="eq_voz" onclick="setEq('voz')">Voz</button>
+                </div>
+              </div>
+              <div class="row">
+                <label>Avisos / Waze:</label>
+                <div class="seg-group">
+                  <button class="seg-btn" id="duck_0" onclick="setDuck(0)">Pausar</button>
+                  <button class="seg-btn" id="duck_25" onclick="setDuck(25)">25%</button>
+                  <button class="seg-btn active" id="duck_50" onclick="setDuck(50)">50%</button>
+                  <button class="seg-btn" id="duck_75" onclick="setDuck(75)">75%</button>
+                  <button class="seg-btn" id="duck_100" onclick="setDuck(100)">100%</button>
                 </div>
               </div>
               <div class="row">
@@ -462,7 +472,7 @@ jobs:
             <script>
               const CONFIG_URL = "https://rifa-5e1ec-default-rtdb.firebaseio.com/keiler_auto_users/_config.json";
               let activeTab = "saved", ytSaved = [], favTracks = [], playlists = [], ytResults = [], localTracks = [];
-              let currentId = "", currentTitle = "", statusMsg = "", isPlaying = false, isRepeat = false, autoMode = "same", eqPreset = "auto";
+              let currentId = "", currentTitle = "", statusMsg = "", isPlaying = false, isRepeat = false, autoMode = "same", eqPreset = "auto", duckPct = 50;
               let searching = false, suggestTimer = null, lastCategory = "", lastCategoryMode = "normal", dismissedBannerText = "";
 
               function hasBridge() { return typeof window.AndroidAutoBridge !== "undefined"; }
@@ -554,18 +564,22 @@ jobs:
                     const localOn = window.AndroidAutoBridge.isLocalEnabled();
                     document.getElementById("localToggle").checked = localOn;
                     document.getElementById("autoPlayToggle").checked = window.AndroidAutoBridge.isAutoPlayEnabled();
+                    duckPct = window.AndroidAutoBridge.getDuckVolumePct();
                     localTracks = localOn ? JSON.parse(window.AndroidAutoBridge.getLocalTracksJson() || "[]") : [];
                   } catch (e) {}
                 }
+                updateControlsUI();
                 renderList();
               }
 
               function setMode(m) { autoMode = m; if (hasBridge()) window.AndroidAutoBridge.setAutoMode(m); updateControlsUI(); }
               function setEq(p) { eqPreset = p; if (hasBridge()) window.AndroidAutoBridge.setEqPreset(p); updateControlsUI(); }
+              function setDuck(pct) { duckPct = pct; if (hasBridge()) window.AndroidAutoBridge.setDuckVolumePct(pct); updateControlsUI(); }
               function updateControlsUI() {
                 document.getElementById("modeSame").className = "seg-btn" + (autoMode === "same" ? " active" : "");
                 document.getElementById("modeSalteado").className = "seg-btn" + (autoMode === "salteado" ? " active-gold" : "");
                 ["auto","bass","fiesta","voz"].forEach(k => document.getElementById("eq_" + k).className = "seg-btn" + (eqPreset === k ? " active" : ""));
+                [0,25,50,75,100].forEach(v => document.getElementById("duck_" + v).className = "seg-btn" + (duckPct === v ? " active" : ""));
                 document.getElementById("btnRepeat").classList.toggle("c-on", isRepeat);
               }
               function toggleLocalMusic(checked) {
@@ -751,6 +765,7 @@ jobs:
                   if (st.statusText) statusMsg = st.statusText;
                   if (st.mode) autoMode = st.mode;
                   if (st.eq) eqPreset = st.eq;
+                  if (typeof st.duckPct === "number") duckPct = st.duckPct;
                   isRepeat = !!st.repeat;
                   syncBar();
                 } catch (e) {}
@@ -946,7 +961,7 @@ jobs:
           }
           EOF
 
-          # YouTubeAudioHelper.java (Verificación real de stream + Filtro de éxitos + Caché con TTL)
+          # YouTubeAudioHelper.java
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/YouTubeAudioHelper.java
           package com.keiler.autoplayer;
 
@@ -995,7 +1010,7 @@ jobs:
               private static boolean initialized = false;
               private static final LruCache<String, Bitmap> artCache = new LruCache<>(40);
               private static final LruCache<String, ResolvedAudio> audioCache = new LruCache<>(30);
-              private static final long CACHE_TTL_MS = 600_000L; // 10 minutos
+              private static final long CACHE_TTL_MS = 600_000L;
               private static Call activeSuggestCall = null;
 
               private static final String UA_VR = "com.google.android.apps.youtube.vr.oculus/1.56.21 (Linux; U; Android 12; en_US; Quest 3) gzip";
@@ -1076,7 +1091,6 @@ jobs:
                   return "[]";
               }
 
-              // Búsqueda PARALELA de éxitos: toma solo el TOP 14 más vistos de cada consulta antes de mezclar
               public static String searchMultiQueriesJson(String[] queries, String mode, boolean shuffleResults, long minViews) {
                   final List<JSONObject> combined = Collections.synchronizedList(new ArrayList<>());
                   final Set<String> seenIds = Collections.synchronizedSet(new HashSet<>());
@@ -1255,7 +1269,6 @@ jobs:
                   }
               }
 
-              // Prueba rápida de 1 byte para garantizar que YouTube NO devuelve 403 antes de pasarlo al MediaPlayer
               private static boolean isStreamPlayable(String url, String userAgent) {
                   if (url == null || url.isEmpty()) return false;
                   try {
@@ -1270,7 +1283,6 @@ jobs:
                   }
               }
 
-              // Resolución robusta: Caché con TTL -> InnerTube verificado -> NewPipeExtractor (.m4a nativo)
               public static ResolvedAudio resolveDirectAudio(String youtubeWatchUrl, boolean forceNewPipe) {
                   String vid = extractVideoId(youtubeWatchUrl);
                   if (!forceNewPipe && !vid.isEmpty()) {
@@ -1349,7 +1361,7 @@ jobs:
           }
           EOF
 
-          # TrackRepository.java (Consultas enfocadas en mega-éxitos reconocidos + mínimo de vistas por categoría)
+          # TrackRepository.java (Con preferencia KEY_DUCK_PCT configurable)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/TrackRepository.java
           package com.keiler.autoplayer;
 
@@ -1390,13 +1402,13 @@ jobs:
               private static final String KEY_YT_JSON = "yt_tracks_json", KEY_FAV_JSON = "fav_tracks_json", KEY_RECENT_JSON = "recent_tracks_json";
               private static final String KEY_PLAYLISTS_JSON = "custom_playlists_json", KEY_BLOCKED = "blocked_ids", KEY_HISTORY_40 = "played_history_40";
               private static final String KEY_LOCAL_ENABLED = "local_music_enabled", KEY_AUTO_PLAY = "auto_play_on_connect", KEY_AUTO_MODE = "auto_mode", KEY_REPEAT_ONE = "repeat_one";
-              private static final String KEY_EQ_PRESET = "eq_preset", KEY_LAST_TASTE = "last_taste_query", KEY_LAST_GENRE = "last_genre";
+              private static final String KEY_EQ_PRESET = "eq_preset", KEY_DUCK_PCT = "duck_volume_pct", KEY_LAST_TASTE = "last_taste_query", KEY_LAST_GENRE = "last_genre";
               private static final List<Track> dynamicCache = new ArrayList<>();
 
               public static long getMinViewsForCategory(String category) {
                   if ("tipico".equals(category)) return 40_000L;
                   if ("longmix".equals(category)) return 50_000L;
-                  return 1_000_000L; // Solo éxitos reconocidos (+1M vistas)
+                  return 1_000_000L;
               }
 
               public static String[] getRotatingQueries(String category) {
@@ -1535,6 +1547,8 @@ jobs:
               public static void setLocalMusicEnabled(Context ctx, boolean enabled) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOCAL_ENABLED, enabled).commit(); }
               public static boolean isAutoPlayEnabled(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_PLAY, false); }
               public static void setAutoPlayEnabled(Context ctx, boolean enabled) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO_PLAY, enabled).commit(); }
+              public static int getDuckVolumePct(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DUCK_PCT, 50); }
+              public static void setDuckVolumePct(Context ctx, int pct) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_DUCK_PCT, pct).commit(); }
               public static String getAutoMode(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_AUTO_MODE, "same"); }
               public static void setAutoMode(Context ctx, String mode) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_AUTO_MODE, mode).commit(); }
               public static boolean isRepeatOne(Context ctx) { return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_REPEAT_ONE, false); }
@@ -1673,7 +1687,7 @@ jobs:
           }
           EOF
 
-          # KeilerMusicService.java (Foreground inmediato + playToken anti-choque + Auto-skip + Focus inteligente)
+          # KeilerMusicService.java (Con reducción configurable de volumen en Waze y notificaciones)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/KeilerMusicService.java
           package com.keiler.autoplayer;
 
@@ -1810,14 +1824,24 @@ jobs:
                       pausedForTransientFocus = false;
                       pausedByUser = true;
                       pausePlaybackInternal(false);
-                  } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                      if (isPlaying) {
-                          pausedForTransientFocus = true;
-                          pausePlaybackInternal(false);
-                      }
-                  } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-                      synchronized (playerLock) {
-                          if (mediaPlayer != null) { try { mediaPlayer.setVolume(0.25f, 0.25f); } catch (Exception ignored) {} }
+                  } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                      int duckPct = TrackRepository.getDuckVolumePct(KeilerMusicService.this);
+                      if (duckPct <= 0) {
+                          if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                              if (isPlaying) {
+                                  pausedForTransientFocus = true;
+                                  pausePlaybackInternal(false);
+                              }
+                          } else {
+                              synchronized (playerLock) {
+                                  if (mediaPlayer != null) { try { mediaPlayer.setVolume(0.25f, 0.25f); } catch (Exception ignored) {} }
+                              }
+                          }
+                      } else {
+                          float targetVol = Math.min(1.0f, duckPct / 100.0f);
+                          synchronized (playerLock) {
+                              if (mediaPlayer != null) { try { mediaPlayer.setVolume(targetVol, targetVol); } catch (Exception ignored) {} }
+                          }
                       }
                   } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
                       synchronized (playerLock) {
@@ -1873,7 +1897,7 @@ jobs:
                       noisyRegistered = true;
                   } catch (Exception ignored) {}
 
-                  mediaSession = new MediaSessionCompat(this, "KeilerAutoV54Session");
+                  mediaSession = new MediaSessionCompat(this, "KeilerAutoV55Session");
                   mediaSession.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS | MediaSessionCompat.FLAG_HANDLES_QUEUE_COMMANDS);
                   mediaSession.setCallback(new MediaSessionCompat.Callback() {
                       @Override public void onPlay() {
@@ -1912,7 +1936,7 @@ jobs:
                   activeQueue.addAll(TrackRepository.getSavedYouTubeTracks(this));
                   publishQueueToAuto();
                   updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
-                  showForegroundNotification(); // Evita ForegroundServiceDidNotStartInTimeException en Android 12-14
+                  showForegroundNotification();
                   mainHandler.postDelayed(watchdog, 3000);
               }
 
@@ -2285,7 +2309,6 @@ jobs:
                   updateMetadata(track, null, -1); updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING);
                   mediaSession.setActive(true); showForegroundNotification();
 
-                  // Pausar cualquier reproductor previo de inmediato
                   synchronized (playerLock) {
                       if (mediaPlayer != null) {
                           try { if (mediaPlayer.isPlaying()) mediaPlayer.stop(); } catch (Exception ignored) {}
@@ -2420,7 +2443,8 @@ jobs:
                   boolean fav = currentTrack != null && TrackRepository.isFavorite(this, cid);
                   return "{\"playing\":" + isPlaying + ",\"currentId\":\"" + cid + "\",\"title\":\"" + cTitle
                       + "\",\"statusText\":\"" + sText + "\",\"fav\":" + fav + ",\"mode\":\"" + TrackRepository.getAutoMode(this)
-                      + "\",\"repeat\":" + TrackRepository.isRepeatOne(this) + ",\"eq\":\"" + TrackRepository.getEqPreset(this) + "\"}";
+                      + "\",\"repeat\":" + TrackRepository.isRepeatOne(this) + ",\"eq\":\"" + TrackRepository.getEqPreset(this)
+                      + "\",\"duckPct\":" + TrackRepository.getDuckVolumePct(this) + "}";
               }
               private void showForegroundNotification() {
                   String title = currentTrack != null ? currentTrack.title : "Keiler Auto Music";
@@ -2438,7 +2462,7 @@ jobs:
               private void createNotificationChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Keiler Audio v5.4", NotificationManager.IMPORTANCE_LOW));
+                      if (nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Keiler Audio v5.5", NotificationManager.IMPORTANCE_LOW));
                   }
               }
               @Override public void onDestroy() {
@@ -2456,7 +2480,7 @@ jobs:
           }
           EOF
 
-          # MainActivity.java
+          # MainActivity.java (Con getDuckVolumePct / setDuckVolumePct)
           cat << 'EOF' > app/src/main/java/com/keiler/autoplayer/MainActivity.java
           package com.keiler.autoplayer;
 
@@ -2624,6 +2648,8 @@ jobs:
                       TrackRepository.setEqPreset(MainActivity.this, preset);
                       if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().applyEqualizerPreset();
                   }
+                  @JavascriptInterface public int getDuckVolumePct() { return TrackRepository.getDuckVolumePct(MainActivity.this); }
+                  @JavascriptInterface public void setDuckVolumePct(int pct) { TrackRepository.setDuckVolumePct(MainActivity.this, pct); }
                   @JavascriptInterface public boolean toggleRepeat() {
                       boolean next = !TrackRepository.isRepeatOne(MainActivity.this);
                       TrackRepository.setRepeatOne(MainActivity.this, next);
@@ -2649,7 +2675,7 @@ jobs:
                   @JavascriptInterface public void prev() { if (KeilerMusicService.getInstance() != null) KeilerMusicService.getInstance().playPrevious(); }
                   @JavascriptInterface public String getStatus() {
                       if (KeilerMusicService.getInstance() != null) return KeilerMusicService.getInstance().getCurrentStatusJson();
-                      return "{\"playing\":false,\"currentId\":\"\",\"title\":\"\",\"statusText\":\"LISTO\",\"fav\":false,\"mode\":\"same\",\"repeat\":false,\"eq\":\"auto\"}";
+                      return "{\"playing\":false,\"currentId\":\"\",\"title\":\"\",\"statusText\":\"LISTO\",\"fav\":false,\"mode\":\"same\",\"repeat\":false,\"eq\":\"auto\",\"duckPct\":50}";
                   }
 
                   private String tracksToJson(List<TrackRepository.Track> list) {
@@ -2686,5 +2712,5 @@ jobs:
       - name: Upload Android Auto APK
         uses: actions/upload-artifact@v4
         with:
-          name: Keiler-Android-Auto-v5.4-StableHits
+          name: Keiler-Android-Auto-v5.5-DuckControl
           path: app/build/outputs/apk/debug/app-debug.apk
